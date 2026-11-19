@@ -10,6 +10,9 @@
 .env.backup
 .env.production
 .phpunit.result.cache
+/.phpunit.cache
+auth.json
+/.playwright-mcp
 Homestead.json
 Homestead.yaml
 npm-debug.log

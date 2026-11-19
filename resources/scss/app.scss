@@ -1,0 +1,82 @@
+// =====================================================================
+// Tema Gedung Inn
+// Warna perkiraan dari CLAUDE.md. Kalau docs/prototype/ sudah berisi
+// nilai pasti, ubah di sini saja (jangan hardcode warna di Blade).
+// =====================================================================
+
+// 1. Palet dasar
+$gi-hijau: #1F4D3A;
+$gi-krem: #F4F2EC;
+$gi-amber: #E9B04A;
+$gi-teks: #1A1A1A;
+
+// 2. Override variabel Bootstrap (harus sebelum import Bootstrap)
+$primary: $gi-hijau;
+$warning: $gi-amber;
+$body-bg: $gi-krem;
+$body-color: $gi-teks;
+$link-color: $gi-hijau;
+
+$font-family-sans-serif: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+
+$border-radius: .5rem;
+$border-radius-lg: .875rem;
+$card-border-width: 0;
+$card-bg: #fff;
+$card-border-radius: $border-radius-lg;
+$card-box-shadow: 0 2px 10px rgba($gi-teks, .06);
+
+$enable-shadows: false;
+
+// 3. Bootstrap
+@import "bootstrap/scss/bootstrap";
+
+// 4. CSS variable tema, dipakai oleh komponen Gedung Inn
+:root {
+    --gi-hijau: #{$gi-hijau};
+    --gi-krem: #{$gi-krem};
+    --gi-amber: #{$gi-amber};
+    --gi-teks: #{$gi-teks};
+    --gi-putih: #{$white};
+    --gi-bayangan: #{$card-box-shadow};
+    --gi-radius: #{$border-radius-lg};
+}
+
+// 5. Komponen dasar
+.card {
+    box-shadow: var(--gi-bayangan);
+}
+
+.navbar-gi {
+    background-color: var(--gi-hijau);
+}
+
+.footer-gi {
+    background-color: var(--gi-hijau);
+    color: rgba($white, .85);
+
+    a {
+        color: $white;
+    }
+}
+
+// Tombol aksi "Bandingkan"
+.btn-bandingkan {
+    @include button-variant($gi-amber, $gi-amber, $gi-teks);
+}
+
+// Sidebar admin
+.sidebar-admin {
+    background-color: var(--gi-hijau);
+    min-height: 100vh;
+
+    .nav-link {
+        color: rgba($white, .8);
+
+        &:hover,
+        &.active {
+            color: $white;
+            background-color: rgba($white, .1);
+        }
+    }
+}
