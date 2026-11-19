@@ -71,6 +71,7 @@ Laravel 10 (PHP 8.1), MySQL/MariaDB (XAMPP), Blade, Bootstrap 5, jQuery, AJAX, R
 ## Alur Git
 - `main`: stabil, siap demo. `dev`: integrasi.
 - Kerjakan fitur di `feat/<nama-fitur>`, merge ke `dev` lewat Pull Request yang di-review anggota lain.
+- Proteksi `main` (S0-1, dilakukan pemilik repo di GitHub): **Settings > Branches > Add branch ruleset** (atau *Add rule*), target `main`, centang *Require a pull request before merging* dengan *Required approvals: 1*, dan *Block force pushes*. Ulangi untuk `dev` kalau ingin semua merge lewat PR.
 
 ## Atribusi data
 Data lokasi awal: © OpenStreetMap contributors, lisensi ODbL.

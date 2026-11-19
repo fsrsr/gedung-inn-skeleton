@@ -82,9 +82,9 @@ Folder ini sudah berisi `docs/`, `scripts/`, `CLAUDE.md`, sehingga `composer cre
 - Data gedung dummy (factory/seeder demo): **nama fiktif**, misalnya "Gedung Contoh Melati", "Aula Contoh Harmoni". Bukan nama gedung asli.
 
 ## Acuan visual dari prototype
-- Kalau `docs/prototype/` masih kosong, pakai deskripsi di bawah dan `docs/10-GAP-PROTOTYPE.md`. Sprint 0 tidak butuh prototype.
+- Screenshot prototype ada di `docs/prototype/screens/` (daftar halaman di `docs/prototype/README.md`). Halaman yang belum ada screenshot-nya (detail, estimasi, form gedung): pakai deskripsi di bawah dan `docs/10-GAP-PROTOTYPE.md`.
 - Gaya hangat dan elegan: latar krem terang, hijau tua sebagai warna utama, kuning amber untuk aksi "Bandingkan", kartu putih rounded dengan bayangan tipis.
-- Warna perkiraan (ambil nilai pasti dari `docs/prototype/` kalau ada): hijau tua `#1F4D3A`, krem `#F4F2EC`, amber `#E9B04A`, teks `#1A1A1A`.
+- Warna pasti dari screenshot prototype: hijau tua `#1F4D3A`, latar `#F7F6F2`, amber `#E8B04B`, teks `#1A1A1A`. Palet lengkap (hijau muda, amber muda, sorotan, teks redup) ada di `docs/prototype/README.md` dan `resources/scss/app.scss`.
 - Simpan sebagai CSS variable dan override variabel Bootstrap; jangan hardcode warna di Blade.
 - Komponen: hero + search, sidebar filter, card gedung, floating bar bandingkan, tabel bandingkan dengan sorotan nilai terbaik, galeri 1 besar + 3 kecil, kartu estimasi sticky di kanan, login dua kolom.
 

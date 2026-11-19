@@ -1,20 +1,28 @@
 // =====================================================================
 // Tema Gedung Inn
-// Warna perkiraan dari CLAUDE.md. Kalau docs/prototype/ sudah berisi
-// nilai pasti, ubah di sini saja (jangan hardcode warna di Blade).
+// Nilai warna diambil dari piksel screenshot prototype
+// (docs/prototype/screens, lihat docs/prototype/README.md).
+// Ubah warna di sini saja, jangan hardcode warna di Blade.
 // =====================================================================
 
 // 1. Palet dasar
-$gi-hijau: #1F4D3A;
-$gi-krem: #F4F2EC;
-$gi-amber: #E9B04A;
+$gi-hijau: #1F4D3A;        // logo, tombol utama, harga
+$gi-hijau-muda: #EEF2E8;   // kotak info, menu admin aktif
+$gi-hero: #EEF1E9;         // latar hero beranda
+$gi-krem: #F7F6F2;         // latar halaman
+$gi-amber: #E8B04B;        // tombol "Bandingkan sekarang"
+$gi-amber-muda: #FCF4E4;   // tombol "+ Bandingkan" di kartu
+$gi-amber-teks: #99722F;   // teks di atas amber muda
+$gi-sorotan: #FCF2DD;      // sorotan nilai terbaik di tabel bandingkan
 $gi-teks: #1A1A1A;
+$gi-teks-redup: #6E6D62;   // deskripsi, label sekunder
 
 // 2. Override variabel Bootstrap (harus sebelum import Bootstrap)
 $primary: $gi-hijau;
 $warning: $gi-amber;
 $body-bg: $gi-krem;
 $body-color: $gi-teks;
+$secondary-color: $gi-teks-redup;
 $link-color: $gi-hijau;
 
 $font-family-sans-serif: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -34,9 +42,15 @@ $enable-shadows: false;
 // 4. CSS variable tema, dipakai oleh komponen Gedung Inn
 :root {
     --gi-hijau: #{$gi-hijau};
+    --gi-hijau-muda: #{$gi-hijau-muda};
+    --gi-hero: #{$gi-hero};
     --gi-krem: #{$gi-krem};
     --gi-amber: #{$gi-amber};
+    --gi-amber-muda: #{$gi-amber-muda};
+    --gi-amber-teks: #{$gi-amber-teks};
+    --gi-sorotan: #{$gi-sorotan};
     --gi-teks: #{$gi-teks};
+    --gi-teks-redup: #{$gi-teks-redup};
     --gi-putih: #{$white};
     --gi-bayangan: #{$card-box-shadow};
     --gi-radius: #{$border-radius-lg};
@@ -60,9 +74,29 @@ $enable-shadows: false;
     }
 }
 
-// Tombol aksi "Bandingkan"
+// Tombol aksi "Bandingkan sekarang" (floating bar)
 .btn-bandingkan {
     @include button-variant($gi-amber, $gi-amber, $gi-teks);
+}
+
+// Tombol "+ Bandingkan" di kartu gedung
+.btn-bandingkan-muda {
+    @include button-variant($gi-amber-muda, darken($gi-amber-muda, 6%), $gi-amber-teks,
+        darken($gi-amber-muda, 4%), darken($gi-amber-muda, 10%), $gi-amber-teks);
+}
+
+// Sorotan nilai terbaik di tabel bandingkan (BR-05)
+.nilai-terbaik {
+    background-color: var(--gi-sorotan) !important;
+    font-weight: 600;
+}
+
+.bg-hero {
+    background-color: var(--gi-hero);
+}
+
+.bg-hijau-muda {
+    background-color: var(--gi-hijau-muda);
 }
 
 // Sidebar admin
