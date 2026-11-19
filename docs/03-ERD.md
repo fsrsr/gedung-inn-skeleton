@@ -1,7 +1,11 @@
 # 03 - ERD dan Kamus Data Gedung Inn
 
 ## 1. Diagram (Mermaid)
-Bisa dirender di GitHub, VS Code (ekstensi Markdown Preview Mermaid), atau mermaid.live. Untuk laporan, gambar ulang di draw.io dengan notasi Crow's Foot.
+Bisa dirender di GitHub, VS Code (ekstensi Markdown Preview Mermaid), atau mermaid.live.
+
+Versi draw.io dengan notasi Crow's Foot (untuk laporan), sesuai migration: `docs/diagram/erd.drawio`, gambar `docs/diagram/erd.png`.
+
+![ERD Gedung Inn](diagram/erd.png)
 
 ```mermaid
 erDiagram
