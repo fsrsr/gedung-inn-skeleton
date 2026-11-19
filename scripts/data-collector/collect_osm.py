@@ -10,6 +10,10 @@ import requests
 
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
 
+# Overpass menolak User-Agent bawaan python-requests (HTTP 406).
+# Pakai nama klien yang jelas, tanpa data pribadi.
+HEADERS = {"User-Agent": "GedungInn-DataCollector/1.0 (tugas kuliah, sekali jalan)"}
+
 QUERY = r"""
 [out:json][timeout:180];
 area["name"~"^(Kota )?Bandung$"]["boundary"="administrative"]["admin_level"="5"]->.kota;
@@ -57,7 +61,7 @@ def alamat_dari_tag(t: dict) -> str:
 
 
 def main(output="kandidat_osm.csv"):
-    resp = requests.post(OVERPASS_URL, data={"data": QUERY}, timeout=200)
+    resp = requests.post(OVERPASS_URL, data={"data": QUERY}, headers=HEADERS, timeout=200)
     resp.raise_for_status()
     elements = resp.json().get("elements", [])
 

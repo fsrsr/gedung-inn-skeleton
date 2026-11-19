@@ -23,6 +23,7 @@ yarn-error.log
 
 # Data collector output
 scripts/data-collector/*.csv
+scripts/data-collector/kecamatan_osm.json
 scripts/data-collector/.venv/
 __pycache__/
 
