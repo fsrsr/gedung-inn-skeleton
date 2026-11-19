@@ -1,0 +1,29 @@
+# Gedung Inn: Dokumen Perencanaan
+
+Platform pencarian, perbandingan, dan estimasi biaya sewa gedung serbaguna Kota Bandung. Kelompok 1 / IT-48-03, Web Programming, Telkom University.
+
+| No | Dokumen | Isi |
+|---|---|---|
+| 00 | [Review Proposal](00-REVIEW-PROPOSAL.md) | Celah proposal awal dan statusnya |
+| 01 | [PRD](01-PRD.md) | Masalah, persona, fitur MVP + prioritas, user story, metrik demo, risiko |
+| 02 | [SRS](02-SRS.md) | Use case, kebutuhan fungsional, aturan bisnis (estimasi, prioritas kanal, klik), non-fungsional |
+| 03 | [ERD](03-ERD.md) | Diagram Mermaid, kamus data, index, seeder, template CSV |
+| 04 | [API Spec](04-API-SPEC.md) | Semua endpoint publik & admin, format request/response |
+| 05 | [Arsitektur](05-ARSITEKTUR.md) | Struktur Laravel, auth admin (Sanctum), konvensi, snippet kunci |
+| 06 | [Sprint Plan](06-SPRINT-PLAN.md) | Roadmap 7 sprint, task per orang, DoD, skenario demo |
+| 07 | [Test Plan](07-TEST-PLAN.md) | Kasus uji black box siap diisi |
+| 08 | [Revisi Proposal](08-REVISI-PROPOSAL.md) | Teks pengganti per bagian proposal, siap tempel |
+| 09 | [Pengumpulan Data](09-PENGUMPULAN-DATA.md) | Pipeline OSM -> kurasi -> import, skrip Python, checklist verifikasi |
+| 10 | [Gap Prototype](10-GAP-PROTOTYPE.md) | Hasil cek prototype Figma Make v5 vs spesifikasi, daftar gap P0/P1/P2 |
+| 11 | [Agent Brief](11-AGENT-BRIEF.md) | Instruksi untuk Claude Code (salin jadi `CLAUDE.md`) |
+
+## Keputusan desain utama
+1. **Tidak ada booking dan tidak ada form inquiry.** Calon penyewa diarahkan ke kanal resmi pengelola dengan prioritas: situs booking resmi > situs web > WhatsApp > telepon.
+2. Pesan WhatsApp terisi otomatis dan membawa rincian estimasi kalau sudah dihitung.
+3. Klik ke kanal kontak dicatat tanpa data pribadi, untuk statistik admin.
+4. Data dikumpulkan **semi-otomatis**: skrip Python dari OpenStreetMap (di luar aplikasi), dilengkapi manual, lalu import CSV (upsert berdasarkan `sumber_id`). Aplikasi tidak melakukan scraping. Tidak memakai scraping Google Maps / Instagram karena dilarang ketentuan layanannya.
+5. Harga gedung boleh kosong ("by request"); estimasi hanya untuk gedung yang punya harga.
+6. Admin login via session web, endpoint admin dilindungi Sanctum mode stateful.
+7. Metode: sprint 1 minggu (iterative-incremental).
+
+Taruh folder ini di repo sebagai `docs/`.
