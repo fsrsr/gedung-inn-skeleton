@@ -1,0 +1,252 @@
+{
+  "info": {
+    "name": "Gedung Inn - API publik",
+    "description": "Endpoint publik /api/v1 (docs/04-API-SPEC.md). Isi variabel base_url sesuai server lokal. Data contoh: php artisan db:seed --class=DemoGedungSeeder.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Gedung",
+      "item": [
+        {
+          "name": "Daftar gedung (default)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/gedung",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gedung"
+              ],
+              "query": []
+            },
+            "description": "200. 12 gedung publish per halaman, urutan terbaru."
+          }
+        },
+        {
+          "name": "Daftar gedung - filter kombinasi",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/gedung?q=contoh&kecamatan=1&kapasitas=300&harga_max=15000000&fasilitas[]=1&sort=harga_asc&per_page=12",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gedung"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "contoh"
+                },
+                {
+                  "key": "kecamatan",
+                  "value": "1"
+                },
+                {
+                  "key": "kapasitas",
+                  "value": "300"
+                },
+                {
+                  "key": "harga_max",
+                  "value": "15000000"
+                },
+                {
+                  "key": "fasilitas[]",
+                  "value": "1"
+                },
+                {
+                  "key": "sort",
+                  "value": "harga_asc"
+                },
+                {
+                  "key": "per_page",
+                  "value": "12"
+                }
+              ]
+            },
+            "description": "200. Filter kombinasi (TC-05). Ganti id kecamatan/fasilitas sesuai GET /master."
+          }
+        },
+        {
+          "name": "Daftar gedung - kategori & jenis acara",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/gedung?kategori=convention-hall&jenis_acara=pernikahan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gedung"
+              ],
+              "query": [
+                {
+                  "key": "kategori",
+                  "value": "convention-hall"
+                },
+                {
+                  "key": "jenis_acara",
+                  "value": "pernikahan"
+                }
+              ]
+            },
+            "description": "200. Kategori dan jenis acara memakai slug."
+          }
+        },
+        {
+          "name": "Daftar gedung - hasil kosong",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/gedung?kapasitas=99999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gedung"
+              ],
+              "query": [
+                {
+                  "key": "kapasitas",
+                  "value": "99999"
+                }
+              ]
+            },
+            "description": "200, data kosong, message 'Gedung tidak ditemukan' (TC-06)."
+          }
+        },
+        {
+          "name": "Daftar gedung - gagal validasi",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/gedung?harga_max=abc&per_page=50",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gedung"
+              ],
+              "query": [
+                {
+                  "key": "harga_max",
+                  "value": "abc"
+                },
+                {
+                  "key": "per_page",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": "422 {success:false, message:'Data tidak valid', errors:{...}} (TC-08)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Master",
+      "item": [
+        {
+          "name": "Master data filter",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/master",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "master"
+              ],
+              "query": []
+            },
+            "description": "200. Kategori, kecamatan, jenis acara, fasilitas untuk dropdown."
+          }
+        },
+        {
+          "name": "Endpoint tidak dikenal",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tidak-ada",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tidak-ada"
+              ],
+              "query": []
+            },
+            "description": "404 {success:false, message:'Data tidak ditemukan.'}"
+          }
+        }
+      ]
+    }
+  ]
+}
