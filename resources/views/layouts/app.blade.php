@@ -20,9 +20,15 @@
             </button>
             <div class="collapse navbar-collapse" id="navUtama">
                 <ul class="navbar-nav ms-auto">
-                    <li class="nav-item"><a class="nav-link" href="{{ url('/') }}">Beranda</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url('/gedung') }}">Katalog</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url('/bandingkan') }}">Bandingkan</a></li>
+                    @foreach ([
+                        ['Beranda', url('/'), request()->routeIs('home')],
+                        ['Katalog', url('/gedung'), request()->is('gedung*')],
+                        ['Bandingkan', url('/bandingkan'), request()->is('bandingkan*')],
+                    ] as [$label, $href, $aktif])
+                        <li class="nav-item">
+                            <a @class(['nav-link', 'active' => $aktif]) href="{{ $href }}" @if ($aktif) aria-current="page" @endif>{{ $label }}</a>
+                        </li>
+                    @endforeach
                 </ul>
             </div>
         </div>

@@ -141,6 +141,58 @@ class Gedung extends Model
         return $query->where('status', 'publish');
     }
 
+    /** Nilai `sort` yang diterima API katalog (FR-05). */
+    public const SORT = ['terbaru', 'harga_asc', 'harga_desc', 'kapasitas_desc'];
+
+    /**
+     * Filter katalog (FR-02, FR-03). Input diasumsikan sudah divalidasi
+     * (GedungIndexRequest). Kunci yang kosong diabaikan.
+     *
+     * @param  array{q?:string,kategori?:string,kecamatan?:int,jenis_acara?:string,harga_min?:int,
+     *               harga_max?:int,kapasitas?:int,fasilitas?:array<int>}  $f
+     */
+    public function scopeFilter(Builder $query, array $f): Builder
+    {
+        return $query
+            ->when(filled($f['q'] ?? null), function (Builder $q) use ($f) {
+                $kata = '%' . addcslashes(trim($f['q']), '\\%_') . '%';
+                $q->where(fn (Builder $w) => $w->where('nama', 'like', $kata)->orWhere('alamat', 'like', $kata));
+            })
+            ->when(filled($f['kategori'] ?? null), fn (Builder $q) => $q->whereHas(
+                'kategori', fn (Builder $k) => $k->where('slug', $f['kategori'])
+            ))
+            ->when(filled($f['kecamatan'] ?? null), fn (Builder $q) => $q->where('kecamatan_id', $f['kecamatan']))
+            ->when(filled($f['jenis_acara'] ?? null), fn (Builder $q) => $q->whereHas(
+                'jenisAcara', fn (Builder $j) => $j->where('slug', $f['jenis_acara'])
+            ))
+            // Gedung "by request" (harga NULL) tidak ikut kalau filter harga diisi.
+            ->when(filled($f['harga_min'] ?? null), fn (Builder $q) => $q->whereNotNull('harga_mulai')
+                ->where('harga_mulai', '>=', (int) $f['harga_min']))
+            ->when(filled($f['harga_max'] ?? null), fn (Builder $q) => $q->whereNotNull('harga_mulai')
+                ->where('harga_mulai', '<=', (int) $f['harga_max']))
+            ->when(filled($f['kapasitas'] ?? null), fn (Builder $q) => $q->where('kapasitas_max', '>=', (int) $f['kapasitas']))
+            // Fasilitas bersifat AND: gedung harus punya semua fasilitas yang dipilih.
+            ->when(! empty($f['fasilitas']), function (Builder $q) use ($f) {
+                foreach (array_unique(array_map('intval', (array) $f['fasilitas'])) as $id) {
+                    $q->whereHas('fasilitas', fn (Builder $r) => $r->where('fasilitas.id', $id));
+                }
+            });
+    }
+
+    /** Urutan katalog. Saat sort harga, gedung "by request" selalu paling akhir. */
+    public function scopeUrutkan(Builder $query, ?string $sort): Builder
+    {
+        match ($sort) {
+            'harga_asc' => $query->orderByRaw('harga_mulai IS NULL')->orderBy('harga_mulai'),
+            'harga_desc' => $query->orderByRaw('harga_mulai IS NULL')->orderByDesc('harga_mulai'),
+            'kapasitas_desc' => $query->orderByDesc('kapasitas_max'),
+            default => $query->orderByDesc('created_at'),
+        };
+
+        // Penentu urutan stabil supaya pagination tidak melompat/menggandakan data.
+        return $query->orderByDesc('id');
+    }
+
     // ---------------------------------------------------------------- Helper
 
     public function punyaHarga(): bool

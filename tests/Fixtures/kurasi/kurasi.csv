@@ -1,0 +1,6 @@
+nama,kategori,kecamatan,alamat,kapasitas_min,kapasitas_max,harga_mulai,satuan_harga,durasi_sesi_jam,kontak_nama,kontak_wa,kontak_telepon,url_booking,url_website,instagram,jenis_acara,fasilitas,deskripsi,sumber_data,sumber_id,latitude,longitude,osm_tags_ringkas,status_kurasi,pic,catatan,foto,sumber_foto
+Gedung Contoh Lengkap,Gedung Serbaguna,coblong,"Jl. Contoh No. 1, Bandung",100,500,Rp 15.000.000,Sesi,6,Pak Contoh,0812-0000-0001,,,https://lengkap.example.com,@contohlengkap,Pernikahan;wisuda,AC;Parkir Mobil;Panggung,Gedung fiktif untuk test,https://www.openstreetmap.org/way/1,osm:way/1,-6.89,107.61,amenity=events_venue,lengkap,Faishal,,contoh-1.png;contoh-2.png,Situs resmi pengelola
+Aula Contoh Tanpa Harga,Aula Kampus/Instansi,Sukajadi,"Jl. Contoh No. 2, Bandung",,300,,,,,,+62 22 2500 000,,,,Seminar/Konferensi,AC;Toilet,,https://www.openstreetmap.org/way/2,osm:way/2,,,,tanpa_harga,Rendra,,,
+Balai Contoh Belum,Gedung Serbaguna,Andir,"Jl. Contoh No. 3",,200,1000000,hari,,,,,,,,Rapat,AC,,,osm:way/3,,,,belum,Ja'far,,,
+Graha Contoh Salah,Kategori Asal,Kecamatan Antah,"Jl. Contoh No. 4",500,100,abc,minggu,,,12345,,javascript:alert(1),,,Ulang Tahun,AC,,,osm:way/4,,,,lengkap,Ja'far,,bukan-gambar.jpg;../kurasi.csv,
+Wisma Contoh Bukan Sewa,Gedung Serbaguna,Andir,"Jl. Contoh No. 5",,100,,,,,,,,,,,,,,osm:way/5,,,,bukan_gedung_sewa,Faishal,,,

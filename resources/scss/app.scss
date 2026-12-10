@@ -114,3 +114,114 @@ $enable-shadows: false;
         }
     }
 }
+
+// =====================================================================
+// Katalog (S1-3, S1-4)
+// =====================================================================
+.ls-lebar {
+    letter-spacing: .08em;
+}
+
+.ikon-gi {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+    fill: currentColor;
+}
+
+.card-gedung {
+    overflow: hidden;
+    transition: box-shadow .15s ease, transform .15s ease;
+
+    &:hover {
+        box-shadow: 0 6px 20px rgba($gi-teks, .1);
+        transform: translateY(-2px);
+    }
+}
+
+.card-gedung-foto {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background-color: var(--gi-hijau-muda);
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.card-gedung-tanpa-foto {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gi-teks-redup);
+    font-size: $font-size-sm;
+}
+
+.badge-gi-kategori,
+.badge-gi-foto {
+    position: absolute;
+    font-weight: 500;
+}
+
+.badge-gi-kategori {
+    top: .75rem;
+    left: .75rem;
+    background-color: rgba($white, .92);
+    color: var(--gi-teks);
+}
+
+.badge-gi-foto {
+    right: .75rem;
+    bottom: .75rem;
+    background-color: rgba($gi-teks, .6);
+    color: $white;
+}
+
+.link-gi-judul {
+    color: var(--gi-teks);
+    text-decoration: none;
+
+    &:hover,
+    &:focus {
+        color: var(--gi-hijau);
+        text-decoration: underline;
+    }
+}
+
+.harga-gi {
+    color: var(--gi-hijau);
+    font-size: 1.375rem;
+    font-weight: 700;
+}
+
+.harga-gi-request {
+    font-size: 1.125rem;
+}
+
+.filter-gi-fasilitas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: .5rem;
+}
+
+@include media-breakpoint-up(lg) {
+    .filter-gi {
+        position: sticky;
+        top: 1rem;
+    }
+}
+
+@include media-breakpoint-down(lg) {
+    .filter-gi .card {
+        box-shadow: none;
+        border-radius: 0;
+    }
+}
+
+.pagination-gi {
+    --bs-pagination-border-radius: #{$border-radius};
+}

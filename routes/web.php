@@ -12,3 +12,4 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::view('/', 'publik.home')->name('home');
+Route::view('/gedung', 'publik.katalog')->name('gedung.index');
