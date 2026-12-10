@@ -8,6 +8,7 @@ use App\Models\Gedung;
 use App\Models\JenisAcara;
 use App\Models\Kategori;
 use App\Models\Kecamatan;
+use App\Support\Normalisasi;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
@@ -179,7 +180,7 @@ class GedungImportService
                 $this->simpanFoto($gedung, $foto['file'], $data['sumber_foto'] ?? null);
             }
 
-            $alasan = $this->alasanBelumPublish($gedung);
+            $alasan = $gedung->alasanBelumPublish();
             $gedung->status = $alasan === null ? 'publish' : 'draft';
             $gedung->save();
 
@@ -199,25 +200,20 @@ class GedungImportService
 
         // Angka: "Rp 15.000.000" -> 15000000. Teks lain dibiarkan supaya gagal validasi.
         foreach (['harga_mulai', 'kapasitas_min', 'kapasitas_max', 'durasi_sesi_jam', 'durasi_minimal'] as $k) {
-            if (isset($d[$k]) && preg_match('/^(rp\.?)?[\s\d.,]+$/i', $d[$k]) && ! preg_match('/,\d{1,2}$/', $d[$k])) {
-                $d[$k] = preg_replace('/\D/', '', $d[$k]);
+            if (isset($d[$k])) {
+                $d[$k] = Normalisasi::angka($d[$k]);
             }
         }
 
         // Nomor: 0812-3456 / +62 812 3456 / 812... -> 62812... (BR-04)
         foreach (['kontak_wa', 'kontak_telepon'] as $k) {
             if (isset($d[$k])) {
-                $angka = preg_replace('/\D/', '', $d[$k]);
-                $d[$k] = match (true) {
-                    str_starts_with($angka, '0') => '62' . substr($angka, 1),
-                    str_starts_with($angka, '8') => '62' . $angka,
-                    default => $angka,
-                };
+                $d[$k] = Normalisasi::nomor($d[$k]);
             }
         }
 
         if (isset($d['instagram'])) {
-            $d['instagram'] = trim(preg_replace('#^(https?://)?(www\.)?instagram\.com/#i', '', $d['instagram']), "@/ \t");
+            $d['instagram'] = Normalisasi::instagram($d['instagram']);
         }
 
         if (isset($d['satuan_harga'])) {
@@ -342,23 +338,6 @@ class GedungImportService
                 'is_cover' => $i === 0,
             ]);
         }
-    }
-
-    /** BR-04: null kalau boleh publish, selain itu alasannya. */
-    private function alasanBelumPublish(Gedung $gedung): ?string
-    {
-        $kurang = [];
-        if ($gedung->gambar()->doesntExist()) {
-            $kurang[] = 'foto';
-        }
-        if ($gedung->jenisAcara()->doesntExist()) {
-            $kurang[] = 'jenis acara';
-        }
-        if (blank($gedung->url_booking) && blank($gedung->url_website) && blank($gedung->kontak_wa) && blank($gedung->kontak_telepon)) {
-            $kurang[] = 'kanal kontak';
-        }
-
-        return $kurang ? 'Belum ada ' . implode(', ', $kurang) : null;
     }
 
     // ---------------------------------------------------------------- Helper

@@ -208,4 +208,34 @@ class Gedung extends Model
     {
         return $this->harga_mulai !== null;
     }
+
+    /** BR-02/BR-04: minimal satu kanal yang bisa dijadikan tombol utama. Instagram tidak dihitung. */
+    public function punyaKanalKontak(): bool
+    {
+        return filled($this->url_booking) || filled($this->url_website)
+            || filled($this->kontak_wa) || filled($this->kontak_telepon);
+    }
+
+    /**
+     * BR-04: null kalau boleh publish, selain itu alasannya ("Belum ada foto, jenis acara").
+     * Memakai gambar_count / jenis_acara_count kalau sudah di-withCount (tanpa query tambahan).
+     */
+    public function alasanBelumPublish(): ?string
+    {
+        $jumlahFoto = $this->gambar_count ?? $this->gambar()->count();
+        $jumlahJenis = $this->jenis_acara_count ?? $this->jenisAcara()->count();
+
+        $kurang = [];
+        if ($jumlahFoto === 0) {
+            $kurang[] = 'foto';
+        }
+        if ($jumlahJenis === 0) {
+            $kurang[] = 'jenis acara';
+        }
+        if (! $this->punyaKanalKontak()) {
+            $kurang[] = 'kanal kontak';
+        }
+
+        return $kurang ? 'Belum ada ' . implode(', ', $kurang) : null;
+    }
 }

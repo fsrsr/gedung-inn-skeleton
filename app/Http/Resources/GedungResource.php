@@ -45,7 +45,7 @@ class GedungResource extends JsonResource
     }
 
     /** Contoh: "Minimal 4 jam", "1 sesi = 6 jam", "Minimal 2 hari". */
-    private function keteranganSewa(): ?string
+    protected function keteranganSewa(): ?string
     {
         if ($this->harga_mulai === null) {
             return null;
