@@ -39,5 +39,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
         ->whereNumber('gedung')
         ->name('gedung.edit');
 
+    Route::view('/import', 'admin.import.index')->name('import');
+    Route::view('/statistik', 'admin.statistik.index')->name('statistik');
     Route::view('/master', 'admin.master.index')->name('master');
 });

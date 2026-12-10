@@ -12,10 +12,14 @@
 </head>
 <body class="admin-gi">
     @php
-        // Menu ditambah bertahap: Dashboard (S5-1), Impor CSV (S4-5), Statistik (S4-4).
+        // Dashboard menyusul di Sprint 5 (S5-1).
         $menu = [
             ['Kelola gedung', url('/admin/gedung'), request()->is('admin/gedung*'),
              'M2 15V3l6-2 6 2v12h-4v-4H6v4H2Zm3-9h2V4H5v2Zm4 0h2V4H9v2ZM5 9h2V7H5v2Zm4 0h2V7H9v2Z'],
+            ['Impor CSV', url('/admin/import'), request()->is('admin/import*'),
+             'M7 11V4.4L4.7 6.7 3.3 5.3 8 .6l4.7 4.7-1.4 1.4L9 4.4V11H7Zm-6 4v-5h2v3h10v-3h2v5H1Z'],
+            ['Statistik kontak', url('/admin/statistik'), request()->is('admin/statistik*'),
+             'M1 15V1h2v12h12v2H1Zm4-3V7h2v5H5Zm4 0V4h2v8H9Zm4 0V8h2v4h-2Z'],
             ['Master data', url('/admin/master'), request()->is('admin/master*'),
              'M1 3h9v2H1V3Zm12 0h2v2h-2V3Zm-2-1h2v4h-2V2ZM1 11h3v2H1v-2Zm6 0h8v2H7v-2Zm-2-1h2v4H5v-4Z'],
         ];

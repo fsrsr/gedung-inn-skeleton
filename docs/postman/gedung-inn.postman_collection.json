@@ -40,6 +40,10 @@
     {
       "key": "master_id",
       "value": ""
+    },
+    {
+      "key": "gedung_id_klik",
+      "value": "1"
     }
   ],
   "item": [
@@ -630,6 +634,146 @@
                   "language": "json"
                 }
               }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.cookies.get('XSRF-TOKEN');",
+                  "if (token) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: decodeURIComponent(token) }); }",
+                  "pm.request.headers.upsert({ key: 'Referer', value: pm.collectionVariables.get('base_url') + '/gedung' });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Klik kontak",
+      "description": "POST /klik meniru navigator.sendBeacon (FormData). Dikirim dari halaman sendiri sehingga wajib token CSRF: jalankan dulu \"Admin (login dulu) / 1. Ambil cookie CSRF\" (tidak perlu login). Tanpa token: 419. Throttle 30/menit per IP (TC-39). Isi variabel gedung_id_klik dengan id gedung publish yang punya WhatsApp.",
+      "item": [
+        {
+          "name": "Catat klik",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/klik",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "klik"
+              ],
+              "query": []
+            },
+            "description": "204 No Content. Tercatat di klik_kontak: gedung, kanal, dengan_estimasi, waktu. Tanpa IP (BR-03, TC-37).",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "gedung_id",
+                  "value": "{{gedung_id_klik}}",
+                  "type": "text"
+                },
+                {
+                  "key": "kanal",
+                  "value": "whatsapp",
+                  "type": "text"
+                },
+                {
+                  "key": "dengan_estimasi",
+                  "value": "1",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.cookies.get('XSRF-TOKEN');",
+                  "if (token) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: decodeURIComponent(token) }); }",
+                  "pm.request.headers.upsert({ key: 'Referer', value: pm.collectionVariables.get('base_url') + '/gedung' });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Catat klik - kanal tidak dikenal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/klik",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "klik"
+              ],
+              "query": []
+            },
+            "description": "422, tidak tersimpan (TC-40). Kanal yang tidak dimiliki gedung juga 422.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "gedung_id",
+                  "value": "{{gedung_id_klik}}",
+                  "type": "text"
+                },
+                {
+                  "key": "kanal",
+                  "value": "abc",
+                  "type": "text"
+                },
+                {
+                  "key": "dengan_estimasi",
+                  "value": "1",
+                  "type": "text"
+                }
+              ]
             }
           },
           "event": [
@@ -1737,6 +1881,226 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Statistik klik",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/statistik-klik?dari=2026-12-01&sampai=2026-12-31",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "statistik-klik"
+              ],
+              "query": [
+                {
+                  "key": "dari",
+                  "value": "2026-12-01"
+                },
+                {
+                  "key": "sampai",
+                  "value": "2026-12-31"
+                }
+              ]
+            },
+            "description": "200. Total, per_kanal, persen_dengan_estimasi, per_gedung (urut terbanyak), harian. Tanpa dari/sampai: 30 hari terakhir. Tambah gedung_id untuk satu gedung (FR-29, TC-69)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Ada per_kanal', () => pm.expect(pm.response.json().data.per_kanal).to.have.property('whatsapp'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Statistik klik - tanggal terbalik",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/statistik-klik?dari=2026-12-31&sampai=2026-12-01",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "statistik-klik"
+              ],
+              "query": [
+                {
+                  "key": "dari",
+                  "value": "2026-12-31"
+                },
+                {
+                  "key": "sampai",
+                  "value": "2026-12-01"
+                }
+              ]
+            },
+            "description": "422: Tanggal akhir tidak boleh sebelum tanggal awal. Rentang maksimal 366 hari."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unduh template CSV",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/import/template",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "import",
+                "template"
+              ],
+              "query": []
+            },
+            "description": "200 text/csv: header kolom + 1 contoh baris bernama fiktif (FR-28)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Import CSV",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/import",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "import"
+              ],
+              "query": []
+            },
+            "description": "200. Pilih file .csv (maks 2 MB, 1.000 baris) di field file. Respons: total_baris, dibuat, diperbarui, gagal, errors [{baris, nama, pesan}], peringatan. Gedung baru berstatus draft; upsert berdasarkan sumber_id (FR-27, TC-65 s.d. TC-67).",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Import CSV - bukan CSV",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/import",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "import"
+              ],
+              "query": []
+            },
+            "description": "422: File harus berformat CSV (.csv). Pilih file gambar/PDF di field file (TC-68).",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
                 ]
               }
             }

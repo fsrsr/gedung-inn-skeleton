@@ -131,4 +131,17 @@ class KanalKontakServiceTest extends TestCase
             $this->assertMatchesRegularExpression('#^(https?://|tel:\+\d+$)#', $k['url'], $k['kanal']);
         }
     }
+
+    public function test_kanal_tersedia_untuk_validasi_klik(): void
+    {
+        $this->assertSame([], $this->service->tersedia($this->gedung([])));
+        $this->assertSame(
+            ['booking', 'whatsapp', 'instagram'],
+            $this->service->tersedia($this->gedung([
+                'url_booking' => 'https://contoh.example.com/booking',
+                'kontak_wa' => '6281234567890',
+                'instagram' => 'contohhall',
+            ]))
+        );
+    }
 }

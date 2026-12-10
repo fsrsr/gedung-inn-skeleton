@@ -20,18 +20,40 @@ use RuntimeException;
 /**
  * Memasukkan baris CSV gedung (template docs/03-ERD.md bagian 4) ke database.
  *
- * Dipakai sekarang oleh KurasiGedungSeeder (S1-5). Sprint 4 (S4-5) tinggal
- * menambahkan halaman upload, ImportLog, dan template unduhan di atas service ini.
+ * Dipakai oleh KurasiGedungSeeder (S1-5) dan halaman import admin (S4-5, FR-27).
  *
  * - Upsert: `sumber_id` yang sudah ada memperbarui gedung itu; tanpa `sumber_id`
  *   dicocokkan dengan nama yang sama persis; selain itu gedung baru dibuat.
  * - Kategori, kecamatan, jenis acara, fasilitas dicocokkan berdasarkan nama
  *   (tidak peka huruf besar/kecil). Nama yang tidak ditemukan membuat baris gagal.
- * - Status `publish` hanya jika memenuhi BR-04 (foto, jenis acara, kanal kontak); selain itu `draft`.
+ * - Status (opsi `status_otomatis`, default true, dipakai seeder kurasi): `publish` hanya jika
+ *   memenuhi BR-04 (foto, jenis acara, kanal kontak); selain itu `draft`.
+ * - Import admin (`status_otomatis` = false, docs/03-ERD.md bagian 4): gedung baru selalu `draft`,
+ *   gedung yang diperbarui mempertahankan statusnya. Pengecualian: gedung `publish` yang setelah
+ *   diperbarui tidak lagi memenuhi BR-04 diturunkan ke `draft` supaya katalog tetap valid.
  */
 class GedungImportService
 {
     public const EKSTENSI_FOTO = ['jpg', 'jpeg', 'png', 'webp'];
+
+    /** Urutan kolom template CSV (docs/03-ERD.md bagian 4). */
+    public const KOLOM_TEMPLATE = [
+        'nama', 'kategori', 'kecamatan', 'alamat', 'kapasitas_min', 'kapasitas_max', 'harga_mulai',
+        'satuan_harga', 'durasi_sesi_jam', 'durasi_minimal', 'kontak_nama', 'kontak_wa', 'kontak_telepon',
+        'url_booking', 'url_website', 'instagram', 'jenis_acara', 'fasilitas', 'deskripsi', 'sumber_data',
+        'sumber_id', 'latitude', 'longitude',
+    ];
+
+    /** Kolom yang harus ada di header file (nilainya tetap divalidasi per baris). */
+    public const KOLOM_WAJIB = ['nama', 'kategori', 'kecamatan', 'alamat', 'kapasitas_max'];
+
+    /** Contoh baris template, nama fiktif (docs/03-ERD.md bagian 4). */
+    public const CONTOH_TEMPLATE = [
+        'Gedung Contoh Hall', 'Gedung Serbaguna', 'Coblong', 'Jl. Contoh No. 1, Bandung', '100', '500', '15000000',
+        'sesi', '6', '1', 'Pak Budi', '6281234567890', '62222500000', '', 'https://contohhall.id', 'contohhall',
+        'Pernikahan;Wisuda', 'AC;Parkir Mobil;Panggung', 'Gedung untuk 500 tamu',
+        'https://www.openstreetmap.org/way/123456', 'osm:way/123456', '-6.8915', '107.6107',
+    ];
 
     /** @var array<string, array<string, int>> cache nama (huruf kecil) => id per master */
     private array $master = [];
@@ -48,17 +70,21 @@ class GedungImportService
         }
 
         $fh = fopen($path, 'r');
-        $header = fgetcsv($fh);
-        if (! $header) {
+        $pemisah = $this->tebakPemisah((string) fgets($fh));
+        rewind($fh);
+        $header = fgetcsv($fh, null, $pemisah);
+        if (! $header || $header === [null]) {
             fclose($fh);
             throw new RuntimeException('File CSV kosong.');
         }
+        $header = array_map(fn ($h) => $this->utf8((string) $h), $header);
         $header = array_map(fn ($h) => strtolower(trim(preg_replace('/^\xEF\xBB\xBF/', '', (string) $h))), $header);
 
         $hasil = [];
         $nomor = 1;
-        while (($kolom = fgetcsv($fh)) !== false) {
+        while (($kolom = fgetcsv($fh, null, $pemisah)) !== false) {
             $nomor++;
+            $kolom = array_map(fn ($v) => $v === null ? null : $this->utf8($v), $kolom);
             if ($kolom === [null] || count(array_filter($kolom, fn ($v) => trim((string) $v) !== '')) === 0) {
                 continue; // baris kosong
             }
@@ -71,8 +97,23 @@ class GedungImportService
     }
 
     /**
+     * Excel berbahasa Indonesia menyimpan CSV dengan pemisah titik koma. Kalau header tidak
+     * punya koma tetapi punya titik koma, anggap file memakai titik koma.
+     */
+    private function tebakPemisah(string $barisPertama): string
+    {
+        return ! str_contains($barisPertama, ',') && str_contains($barisPertama, ';') ? ';' : ',';
+    }
+
+    /** File dari Excel Windows sering berkodekan Windows-1252, bukan UTF-8. */
+    private function utf8(string $teks): string
+    {
+        return mb_check_encoding($teks, 'UTF-8') ? $teks : mb_convert_encoding($teks, 'UTF-8', 'Windows-1252');
+    }
+
+    /**
      * @param  iterable<int, array<string, mixed>>  $baris  nomor baris => data
-     * @param  array{folder_foto?:?string, verifikasi_default?:?string}  $opsi
+     * @param  array{folder_foto?:?string, verifikasi_default?:?string, status_otomatis?:bool, abaikan_foto?:bool}  $opsi
      * @return array{dibuat:int, diperbarui:int, publish:int, draft:array<int, array{baris:int, nama:string, alasan:string}>,
      *               peringatan:array<int, array{baris:int, nama:string, pesan:string}>,
      *               gagal:array<int, array{baris:int, nama:?string, pesan:array<int, string>}>}
@@ -80,11 +121,28 @@ class GedungImportService
     public function import(iterable $baris, array $opsi = []): array
     {
         $laporan = ['dibuat' => 0, 'diperbarui' => 0, 'publish' => 0, 'draft' => [], 'peringatan' => [], 'gagal' => []];
+        $sudahDipakai = []; // sumber_id / nama yang sudah diproses di file ini
 
         foreach ($baris as $nomor => $data) {
             try {
-                [$aksi, $gedung, $alasanDraft] = $this->importBaris($data, $opsi);
+                $kunci = $this->kunciBaris($data);
+                if ($kunci !== null && isset($sudahDipakai[$kunci])) {
+                    throw ValidationException::withMessages([
+                        'sumber_id' => "Gedung yang sama sudah ada di baris {$sudahDipakai[$kunci]} file ini.",
+                    ]);
+                }
+                [$aksi, $gedung, $alasanDraft, $statusSebelum] = $this->importBaris($data, $opsi);
+                if ($kunci !== null) {
+                    $sudahDipakai[$kunci] = $nomor;
+                }
                 $laporan[$aksi]++;
+                if ($statusSebelum === 'publish' && $gedung->status === 'draft') {
+                    $laporan['peringatan'][] = [
+                        'baris' => $nomor,
+                        'nama' => $gedung->nama,
+                        'pesan' => "Status diturunkan ke draft: {$alasanDraft}",
+                    ];
+                }
                 if ($gedung->status === 'publish') {
                     $laporan['publish']++;
                 } else {
@@ -111,7 +169,7 @@ class GedungImportService
     }
 
     /**
-     * @return array{0:'dibuat'|'diperbarui', 1:Gedung, 2:?string} aksi, gedung, alasan draft
+     * @return array{0:'dibuat'|'diperbarui', 1:Gedung, 2:?string, 3:?string} aksi, gedung, alasan draft, status sebelum
      *
      * @throws ValidationException
      */
@@ -120,7 +178,10 @@ class GedungImportService
         $d = $this->normalisasi($mentah);
         $verifikasiDefault = $opsi['verifikasi_default'] ?? null;
         $relasi = $this->cocokkanMaster($d);
-        $foto = $this->daftarFoto($d['foto'] ?? null, $opsi['folder_foto'] ?? null);
+        $foto = ($opsi['abaikan_foto'] ?? false)
+            ? ['file' => [], 'errors' => []]
+            : $this->daftarFoto($d['foto'] ?? null, $opsi['folder_foto'] ?? null);
+        $statusOtomatis = $opsi['status_otomatis'] ?? true;
 
         $validator = Validator::make($d, $this->rules(), $this->messages(), $this->attributes());
         $validator->after(function ($v) use ($d, $relasi, $foto) {
@@ -139,8 +200,9 @@ class GedungImportService
 
         $gedung = $this->cariGedung($d);
 
-        return DB::transaction(function () use ($gedung, $data, $relasi, $foto, $verifikasiDefault) {
+        return DB::transaction(function () use ($gedung, $data, $relasi, $foto, $verifikasiDefault, $statusOtomatis) {
             $aksi = $gedung->exists ? 'diperbarui' : 'dibuat';
+            $statusSebelum = $gedung->exists ? $gedung->status : null;
 
             $gedung->fill([
                 'kategori_id' => $relasi['kategori_id'],
@@ -181,10 +243,17 @@ class GedungImportService
             }
 
             $alasan = $gedung->alasanBelumPublish();
-            $gedung->status = $alasan === null ? 'publish' : 'draft';
+            if ($statusOtomatis) {
+                $gedung->status = $alasan === null ? 'publish' : 'draft';
+            } elseif ($aksi === 'dibuat') {
+                $gedung->status = 'draft';
+                $alasan ??= 'Gedung baru hasil import selalu draft. Periksa lalu publish dari halaman admin.';
+            } elseif ($gedung->status === 'publish' && $alasan !== null) {
+                $gedung->status = 'draft';
+            }
             $gedung->save();
 
-            return [$aksi, $gedung, $alasan];
+            return [$aksi, $gedung, $alasan, $statusSebelum];
         });
     }
 
@@ -304,6 +373,16 @@ class GedungImportService
         }
 
         return $hasil;
+    }
+
+    /** Kunci yang sama dengan cariGedung(): sumber_id, atau nama kalau sumber_id kosong. */
+    private function kunciBaris(array $mentah): ?string
+    {
+        $d = array_change_key_case($mentah);
+        $sumber = trim((string) ($d['sumber_id'] ?? ''));
+        $nama = trim((string) ($d['nama'] ?? ''));
+
+        return $sumber !== '' ? 'sumber:' . $sumber : ($nama !== '' ? 'nama:' . $nama : null);
     }
 
     private function cariGedung(array $d): Gedung
