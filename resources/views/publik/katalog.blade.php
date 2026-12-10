@@ -64,5 +64,6 @@
 @endsection
 
 @push('scripts')
+    <script src="{{ asset('js/kartu.js') }}" defer></script>
     <script src="{{ asset('js/katalog.js') }}" defer></script>
 @endpush

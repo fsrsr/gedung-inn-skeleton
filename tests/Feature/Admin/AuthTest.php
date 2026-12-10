@@ -38,7 +38,7 @@ class AuthTest extends TestCase
             ->assertRedirect('/admin');
 
         $this->assertAuthenticatedAs($this->admin);
-        $this->get('/admin')->assertRedirect('/admin/gedung');
+        $this->get('/admin')->assertOk()->assertSee('Dashboard');
         $this->get('/admin/gedung')->assertOk()->assertSee('Kelola gedung');
     }
 

@@ -139,7 +139,7 @@ Semua di bawah middleware `auth:sanctum` (mode stateful, cookie session). Login 
 |---|---|---|---|
 | POST | `/login` (web) | Login admin | UC-07 |
 | POST | `/logout` (web) | Logout | UC-07 |
-| GET | `/admin/dashboard` | Ringkasan dashboard | - |
+| GET | `/admin/dashboard` | Ringkasan dashboard (FR-33) | - |
 | GET | `/admin/gedung` | Daftar gedung (termasuk draft) | UC-08 |
 | POST | `/admin/gedung` | Tambah gedung | UC-08 |
 | GET | `/admin/gedung/{id}` | Detail untuk form edit | UC-08 |
@@ -158,6 +158,30 @@ Semua di bawah middleware `auth:sanctum` (mode stateful, cookie session). Login 
 | POST | `/admin/gedung/{id}/gambar` | Upload foto (multipart) | UC-12 |
 | PATCH | `/admin/gambar/{id}` | Ubah urutan / jadikan cover | UC-12 |
 | DELETE | `/admin/gambar/{id}` | Hapus foto | UC-12 |
+
+Respons `GET /admin/dashboard` (FR-33, grafik 30 hari S5-2). Angka klik memakai `StatistikKlikService` yang sama dengan halaman statistik; `klik_7_hari` dijumlah dari 7 entri terakhir `harian`.
+```json
+{
+  "success": true,
+  "message": "Ringkasan dashboard berhasil dimuat",
+  "data": {
+    "gedung_publish": 17,
+    "gedung_draft": 3,
+    "klik_7_hari": 60,
+    "klik_30_hari": 301,
+    "persen_dengan_estimasi": 36.2,
+    "top_gedung": [ { "gedung_id": 7, "nama": "Contoh Hall", "status": "publish", "total": 43 } ],
+    "harian": [ { "tanggal": "2026-11-12", "total": 13 } ],
+    "belum_diverifikasi": {
+      "total": 8,
+      "batas_hari": 90,
+      "data": [ { "id": 4, "nama": "Contoh Hall", "status": "publish", "terakhir_diverifikasi": "2026-07-24", "hari_sejak": 140 } ]
+    }
+  }
+}
+```
+- `top_gedung` maksimal 5, urut klik terbanyak dalam 30 hari (gedung terhapus tetap ikut, `status` = `dihapus`).
+- `belum_diverifikasi`: gedung (publish dan draft, tidak terhapus) yang `terakhir_diverifikasi` kosong atau lebih dari 90 hari lalu. `data` maksimal 10, yang belum pernah diverifikasi paling atas; `hari_sejak` = null jika belum pernah. Tombol di dashboard memakai `PATCH /admin/gedung/{id}/verifikasi`.
 
 Respons `GET /admin/statistik-klik`:
 ```json
