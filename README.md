@@ -6,14 +6,16 @@ Tugas Besar Web Programming, Kelompok 1 / IT-48-03, Telkom University.
 Tim: Faishal Subkhan Ramadhan, Rendra Ilham Saputra, Ja'far Anafa Pulungan.
 
 ## Teknologi
-Laravel 10 (PHP 8.1), MySQL/MariaDB (XAMPP), Blade, Bootstrap 5, jQuery, AJAX, REST API, Vite.
+Laravel 10 (PHP 8.2+), MySQL/MariaDB (XAMPP), Blade, Bootstrap 5, jQuery, AJAX, REST API, Vite.
 
-> Laravel 10 dan PHP 8.1 sudah tidak menerima update keamanan. Proyek ini **hanya untuk dijalankan lokal**,
-> jangan di-deploy publik sebelum di-upgrade. Beberapa advisory Laravel 10 yang tidak relevan untuk proyek ini
-> sengaja diabaikan di `composer.json` (`config.policy.advisories.ignore-id`); advisory baru tetap akan memblokir install.
+> Laravel 10 sudah tidak menerima update keamanan. Proyek ini **hanya untuk dijalankan lokal**,
+> jangan di-deploy publik sebelum di-upgrade (rencana: Laravel 12 setelah aplikasi jadi).
+> `composer install` dari `composer.lock` aman dijalankan. **Jangan `composer update` atau `composer require`**
+> tanpa diskusi tim: Composer akan menolak karena ada advisory Laravel 10 yang tidak bisa ditambal lagi.
 
 ## Kebutuhan
-- XAMPP dengan PHP 8.1.x dan MySQL/MariaDB (jalankan Apache tidak wajib, MySQL wajib)
+- XAMPP dengan PHP **8.2.12 atau lebih baru** dan MySQL/MariaDB (Apache tidak wajib, MySQL wajib)
+- Ekstensi PHP `zip` aktif: buka `C:\xampp\php\php.ini`, ubah `;extension=zip` menjadi `extension=zip`
 - Composer 2.x
 - Node.js 20+ dan npm
 
@@ -57,7 +59,9 @@ Laravel 10 (PHP 8.1), MySQL/MariaDB (XAMPP), Blade, Bootstrap 5, jQuery, AJAX, R
 - Saat data asli siap (Sprint 4, import CSV): `php artisan migrate:fresh --seed`, lalu import CSV hasil kurasi dari menu admin.
 
 ### Kendala yang pernah muncul
-- **`Your requirements could not be resolved ... affected by security advisories`**: pastikan memakai `composer.json` dari repo (berisi daftar advisory yang diabaikan), jangan `composer create-project` ulang.
+- **`The zip extension and unzip/7z commands are both missing`** saat `composer install`: aktifkan `extension=zip` di `C:\xampp\php\php.ini` (lihat Kebutuhan).
+- **MySQL di XAMPP tidak mau start / `Port 3306 in use`**, atau login gagal dengan `caching_sha2_password`: ada server MySQL lain (misalnya layanan MySQL 8) yang memakai port 3306. Hentikan lewat `services.msc` lalu start MySQL dari XAMPP.
+- **`Your requirements could not be resolved ... affected by security advisories`**: muncul kalau menjalankan `composer update`/`composer require`. Pakai `composer install` saja. Jangan `composer create-project` ulang.
 - **`An Application Control policy has blocked this file ... rollup`** saat `npm run build`: Windows memblokir binary native Rollup. Repo ini sudah memakai `@rollup/wasm-node` lewat `overrides` di `package.json`; hapus `node_modules` dan `package-lock.json` lalu `npm install` ulang.
 - **Tanda `^` hilang** saat menjalankan `composer require paket:^1.0` di PowerShell: pakai tanda kutip, misalnya `"paket:^1.0"`.
 
