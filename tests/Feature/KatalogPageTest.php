@@ -27,10 +27,14 @@ class KatalogPageTest extends TestCase
     public function test_katalog_js_mengisi_teks_tanpa_html_mentah(): void
     {
         $js = file_get_contents(public_path('js/katalog.js'));
+        $kartu = file_get_contents(public_path('js/kartu.js'));
 
-        // Nama gedung dll. diisi dengan .text() (aman XSS), bukan .html()
-        $this->assertStringContainsString("isi('link-nama').text(g.nama)", $js);
-        $this->assertStringNotContainsString('.html(g.', $js);
+        // Nama gedung dll. diisi dengan .text() (aman XSS), bukan .html(). Kartu dibuat di kartu.js (dipakai juga home).
+        $this->assertStringContainsString("isi('link-nama').text(g.nama)", $kartu);
+        $this->assertStringContainsString('GiKartu.buat(tplKartu, g)', $js);
+        foreach ([$js, $kartu] as $isi) {
+            $this->assertStringNotContainsString('.html(g.', $isi);
+        }
         $this->assertStringContainsString('history.pushState', $js);
         $this->assertStringContainsString('popstate', $js);
     }
