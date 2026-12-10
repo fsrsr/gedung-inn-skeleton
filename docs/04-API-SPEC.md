@@ -65,6 +65,19 @@ Harga hanya dibandingkan dalam satuan yang sama (Rp/jam tidak setara Rp/paket):
 ```
 Disusun server-side oleh `KanalKontakService` sesuai BR-02.
 
+### GET /bandingkan?ids=1,2,3, potongan respons
+```json
+"data": {
+  "gedung": [ { "id": 2, "nama": "...", "harga_minimal_sewa": 900000, "fasilitas": [1, 4], "kanal_tersedia": ["website", "whatsapp"], "kontak": { "utama": { }, "sekunder": [ ] } } ],
+  "fasilitas": [ { "id": 1, "nama": "AC" }, { "id": 4, "nama": "Proyektor" } ],
+  "sorotan": { "harga_minimal_sewa": [2], "kapasitas": [1], "fasilitas": [2] },
+  "tidak_tersedia": [3]
+}
+```
+- Urutan `gedung` mengikuti urutan `ids`. Maks 3 id (422 jika lebih).
+- `sorotan` dihitung server (`BandingkanService`, BR-05): harga minimal sewa terendah hanya antar gedung dengan satuan yang sama (minimal 2 gedung), kapasitas terbesar, fasilitas terbanyak. Nilai seri disorot semua; jika semua sama, tidak ada yang disorot.
+- `tidak_tersedia`: id yang sudah tidak `publish` atau terhapus, untuk dibuang dari daftar bandingkan di localStorage.
+
 ### POST /estimasi
 Request:
 ```json
@@ -76,7 +89,7 @@ Request:
   "layanan": [ { "id": 3, "qty": 1 }, { "id": 5, "qty": 20 } ]
 }
 ```
-`tanggal_rencana` opsional, hanya dipakai untuk isi pesan WA.
+`tanggal_rencana` opsional (tidak boleh sebelum hari ini), hanya dipakai untuk isi pesan WA. `qty` hanya dipakai untuk layanan `per_unit` (1 s.d. 1.000). Satuan `paket` selalu dihitung durasi 1.
 
 Response 200:
 ```json

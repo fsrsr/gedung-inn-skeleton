@@ -12,10 +12,12 @@
 </head>
 <body class="admin-gi">
     @php
-        // Menu ditambah bertahap: Dashboard (S5-1), Impor CSV (S4-5), Statistik (S4-4), Master data (S3-7).
+        // Menu ditambah bertahap: Dashboard (S5-1), Impor CSV (S4-5), Statistik (S4-4).
         $menu = [
             ['Kelola gedung', url('/admin/gedung'), request()->is('admin/gedung*'),
              'M2 15V3l6-2 6 2v12h-4v-4H6v4H2Zm3-9h2V4H5v2Zm4 0h2V4H9v2ZM5 9h2V7H5v2Zm4 0h2V7H9v2Z'],
+            ['Master data', url('/admin/master'), request()->is('admin/master*'),
+             'M1 3h9v2H1V3Zm12 0h2v2h-2V3Zm-2-1h2v4h-2V2ZM1 11h3v2H1v-2Zm6 0h8v2H7v-2Zm-2-1h2v4H5v-4Z'],
         ];
     @endphp
 

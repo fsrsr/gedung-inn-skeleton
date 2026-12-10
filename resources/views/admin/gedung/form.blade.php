@@ -147,6 +147,51 @@
                     </div>
                 </section>
 
+                {{-- 2b. Layanan tambahan (S3-6, FR-25). Tersimpan langsung lewat API, terpisah dari tombol Simpan. --}}
+                <section class="card p-3 p-md-4 mb-4" id="layanan" aria-labelledby="h-layanan">
+                    <h2 class="h5 fw-semibold mb-1" id="h-layanan">Layanan tambahan</h2>
+                    @if ($edit)
+                        <p class="small text-body-secondary">
+                            Dipakai di estimasi biaya. Perubahan layanan langsung tersimpan.
+                            Layanan per jam hanya untuk gedung dengan harga per jam atau per sesi.
+                        </p>
+                        <div id="area-layanan" data-api-gedung="{{ url('/api/v1/admin/gedung/' . $gedung->id . '/layanan') }}"
+                             data-api="{{ url('/api/v1/admin/layanan') }}">
+                            <ul class="list-group list-group-flush mb-3" id="daftar-layanan"></ul>
+                            <p class="small text-body-secondary d-none" id="layanan-kosong">Belum ada layanan tambahan.</p>
+
+                            <div class="row g-2 align-items-end" id="form-layanan">
+                                <div class="col-12 col-md-5">
+                                    <label for="layanan-nama" class="form-label small">Nama layanan</label>
+                                    <input type="text" class="form-control js-layanan-input" id="layanan-nama" maxlength="100" placeholder="Sound system">
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <label for="layanan-harga" class="form-label small">Harga (Rp)</label>
+                                    <input type="number" class="form-control js-layanan-input" id="layanan-harga" min="0" step="1000" inputmode="numeric">
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <label for="layanan-satuan" class="form-label small">Satuan</label>
+                                    <select class="form-select js-layanan-input" id="layanan-satuan">
+                                        <option value="per_acara">Per acara</option>
+                                        <option value="per_jam">Per jam</option>
+                                        <option value="per_orang">Per orang</option>
+                                        <option value="per_unit">Per unit</option>
+                                    </select>
+                                </div>
+                                <div class="col-12 d-flex gap-2">
+                                    <button type="button" class="btn btn-outline-primary btn-sm" id="btn-simpan-layanan">+ Tambah layanan</button>
+                                    <button type="button" class="btn btn-link btn-sm d-none" id="btn-batal-layanan">Batal edit</button>
+                                </div>
+                                <div class="col-12">
+                                    <div class="invalid-feedback d-none" id="error-layanan" role="alert"></div>
+                                </div>
+                            </div>
+                        </div>
+                    @else
+                        <p class="small text-body-secondary mb-0">Layanan tambahan bisa diisi setelah gedung tersimpan.</p>
+                    @endif
+                </section>
+
                 {{-- 3. Jenis acara & fasilitas --}}
                 <section class="card p-3 p-md-4 mb-4" aria-labelledby="h-acara">
                     <h2 class="h5 fw-semibold mb-1" id="h-acara">Jenis acara dan fasilitas</h2>
@@ -293,6 +338,23 @@
     </form>
 
     @if ($edit)
+        {{-- Konfirmasi hapus layanan --}}
+        <div class="modal fade" id="modal-hapus-layanan" tabindex="-1" aria-labelledby="judul-hapus-layanan" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-sm">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title h6" id="judul-hapus-layanan">Hapus layanan?</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    </div>
+                    <div class="modal-body small"><strong id="nama-hapus-layanan"></strong> akan dihapus dari gedung ini.</div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="button" class="btn btn-sm btn-danger" id="btn-hapus-layanan-ya">Hapus</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         {{-- Konfirmasi hapus foto --}}
         <div class="modal fade" id="modal-hapus-foto" tabindex="-1" aria-labelledby="judul-hapus-foto" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-sm">
@@ -314,4 +376,7 @@
 
 @push('scripts')
     <script src="{{ asset('js/admin/gedung-form.js') }}" defer></script>
+    @if ($edit)
+        <script src="{{ asset('js/admin/layanan.js') }}" defer></script>
+    @endif
 @endpush

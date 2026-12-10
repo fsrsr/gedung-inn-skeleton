@@ -570,12 +570,256 @@ $input-bg: #fff;
 }
 
 @include media-breakpoint-up(lg) {
+    // Sticky, tapi tidak lebih tinggi dari layar: total estimasi selalu bisa dilihat.
     .kolom-kontak-gi {
         position: sticky;
         top: 1rem;
+        max-height: calc(100vh - 2rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 2px; // ruang untuk bayangan kartu
+        margin: -2px;
+    }
+
+    body.ada-bar-bandingkan .kolom-kontak-gi {
+        max-height: calc(100vh - 7.5rem);
     }
 }
 
 #kontak-sekunder .btn {
     flex: 1 1 auto;
+}
+
+// =====================================================================
+// Bandingkan & estimasi (Sprint 3)
+// =====================================================================
+.badge-bandingkan-gi {
+    background-color: var(--gi-amber);
+    color: var(--gi-teks);
+    font-size: .7rem;
+}
+
+.btn-bandingkan-muda.aktif {
+    background-color: var(--gi-amber);
+    border-color: var(--gi-amber);
+    color: var(--gi-teks);
+}
+
+// Floating bar bandingkan (prototype HomeScreen-Bandingkan)
+.bar-bandingkan-gi {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: $zindex-fixed;
+    padding: .75rem 0;
+    background-color: $white;
+    border-top: 1px solid $border-color;
+    box-shadow: 0 -4px 16px rgba($gi-teks, .08);
+}
+
+// Ruang di bawah halaman supaya footer tidak tertutup bar; toast naik ke atas bar
+body.ada-bar-bandingkan {
+    padding-bottom: 5.5rem;
+
+    #toast-wadah {
+        bottom: 4.75rem !important;
+    }
+}
+
+@include media-breakpoint-down(md) {
+    .bar-bandingkan-gi {
+        padding: .5rem 0;
+
+        .btn-bandingkan {
+            --bs-btn-padding-x: .75rem;
+            --bs-btn-font-size: #{$font-size-sm};
+        }
+    }
+
+    body.ada-bar-bandingkan {
+        padding-bottom: 4.5rem;
+
+        #toast-wadah {
+            bottom: 3.75rem !important;
+        }
+    }
+}
+
+.slot-wadah-gi {
+    min-width: 0;
+}
+
+.slot-bandingkan-gi {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: .375rem .5rem;
+    border: 1px solid $border-color;
+    border-radius: $border-radius;
+    font-size: $font-size-sm;
+
+    img {
+        width: 2rem;
+        height: 2rem;
+        flex-shrink: 0;
+        border-radius: .25rem;
+        object-fit: cover;
+    }
+}
+
+.slot-bandingkan-gi-kosong {
+    justify-content: center;
+    border-style: dashed;
+    color: var(--gi-teks-redup);
+
+    a {
+        color: inherit;
+    }
+}
+
+// Tabel bandingkan
+.legenda-sorotan-gi {
+    display: inline-block;
+    width: .875rem;
+    height: .875rem;
+    margin-right: .25rem;
+    vertical-align: -2px;
+    border-radius: .2rem;
+    background-color: var(--gi-sorotan);
+    border: 1px solid darken($gi-sorotan, 15%);
+}
+
+.tabel-bandingkan-gi {
+    --bs-table-bg: #{$white};
+    min-width: 640px;
+    table-layout: fixed;
+
+    th,
+    td {
+        padding: .875rem 1rem;
+        vertical-align: top;
+    }
+
+    // Kolom label tetap terlihat saat tabel digeser di HP (TC-16)
+    th[scope="row"],
+    .kolom-label-gi {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        width: 9.5rem;
+        background-color: var(--gi-krem);
+        color: var(--gi-teks-redup);
+        font-size: $font-size-sm;
+        font-weight: 500;
+    }
+
+    .kolom-gedung-gi {
+        width: 15rem;
+        font-weight: 400;
+    }
+
+    .kolom-tambah-gi {
+        width: 12rem;
+        vertical-align: middle;
+    }
+
+    .baris-fasilitas-gi td,
+    .baris-fasilitas-gi th {
+        padding-top: .5rem;
+        padding-bottom: .5rem;
+    }
+
+    @include media-breakpoint-down(md) {
+        th[scope="row"],
+        .kolom-label-gi {
+            width: 7rem;
+        }
+
+        .kolom-gedung-gi {
+            width: 12.5rem;
+        }
+    }
+}
+
+.tabel-bandingkan-scroll {
+    overflow-y: hidden; // hanya geser horizontal
+
+    &:focus-visible {
+        outline: 3px solid var(--gi-amber);
+    }
+}
+
+.foto-bandingkan-gi {
+    aspect-ratio: 16 / 10;
+    border-radius: $border-radius;
+    overflow: hidden;
+    background-color: var(--gi-hijau-muda);
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.foto-bandingkan-gi-kosong {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gi-teks-redup);
+    font-size: $font-size-sm;
+}
+
+.slot-tambah-gi {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 16 / 10;
+    border: 2px dashed $border-color;
+    border-radius: $border-radius;
+    color: var(--gi-teks-redup);
+    font-size: $font-size-sm;
+    text-decoration: none;
+
+    &:hover {
+        border-color: var(--gi-hijau);
+        color: var(--gi-hijau);
+    }
+}
+
+.cek-ada-gi {
+    color: var(--gi-hijau);
+    font-weight: 700;
+}
+
+.cek-tidak-gi {
+    color: $gray-500;
+}
+
+// Widget estimasi
+.input-group-durasi-gi .form-control {
+    max-width: 5rem;
+}
+
+.qty-estimasi-gi {
+    width: 5rem;
+    flex-shrink: 0;
+}
+
+.rincian-estimasi-gi li + li {
+    border-top: 1px dashed $border-color;
+}
+
+// Master data
+.master-gi {
+    max-width: 720px;
+}
+
+// Daftar di dalam kartu putih: tanpa latar krem bawaan list-group
+.card .list-group-flush .list-group-item {
+    background-color: transparent;
 }

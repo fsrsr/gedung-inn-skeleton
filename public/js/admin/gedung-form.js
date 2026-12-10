@@ -74,6 +74,9 @@
         renderFoto();
         aturHarga();
         perbaruiSyarat();
+
+        // layanan.js memakai satuan harga yang TERSIMPAN (aturan per_jam, BR-01) dan daftar layanan.
+        $(document).trigger('gi:gedung-admin-dimuat', [g]);
     }
 
     function nilai(nama) {
@@ -369,7 +372,8 @@
 
         $form.on('submit', simpan);
         // Foto langsung tersimpan lewat API, jadi input file tidak dihitung sebagai perubahan form.
-        $form.on('input change', ':input:not(#input-gambar)', function () {
+        // Layanan juga langsung tersimpan (layanan.js).
+        $form.on('input change', ':input:not(#input-gambar):not(.js-layanan-input)', function () {
             adaPerubahan = true;
         });
         $('#by-request, #satuan_harga').on('change', aturHarga);

@@ -10,7 +10,7 @@
     @vite(['resources/scss/app.scss', 'resources/js/app.js'])
     @stack('styles')
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100" data-halaman="@yield('halaman')">
     <nav class="navbar navbar-expand-lg navbar-dark navbar-gi">
         <div class="container">
             <a class="navbar-brand fw-semibold" href="{{ url('/') }}">{{ config('app.name') }}</a>
@@ -26,7 +26,13 @@
                         ['Bandingkan', url('/bandingkan'), request()->is('bandingkan*')],
                     ] as [$label, $href, $aktif])
                         <li class="nav-item">
-                            <a @class(['nav-link', 'active' => $aktif]) href="{{ $href }}" @if ($aktif) aria-current="page" @endif>{{ $label }}</a>
+                            <a @class(['nav-link d-flex align-items-center gap-1', 'active' => $aktif]) href="{{ $href }}" @if ($aktif) aria-current="page" @endif>
+                                {{ $label }}
+                                @if ($label === 'Bandingkan')
+                                    {{-- Jumlah diisi compare.js --}}
+                                    <span class="badge rounded-pill badge-bandingkan-gi d-none" id="jumlah-bandingkan"></span>
+                                @endif
+                            </a>
                         </li>
                     @endforeach
                 </ul>
@@ -55,7 +61,24 @@
         </div>
     </footer>
 
+    {{-- Floating bar bandingkan (S3-2). Isi dan tampil/sembunyi diatur compare.js --}}
+    <aside class="bar-bandingkan-gi d-none" id="bar-bandingkan" aria-label="Daftar bandingkan">
+        <div class="container d-flex align-items-center gap-2 gap-md-3">
+            <div class="me-auto me-md-0 min-w-0 lh-sm">
+                <p class="fw-semibold mb-0 small d-none d-sm-block">Bandingkan gedung</p>
+                <p class="mb-0 small text-body-secondary" id="bar-bandingkan-jumlah" aria-live="polite"></p>
+            </div>
+            {{-- Slot hanya di layar md ke atas; di HP bar dibuat ringkas --}}
+            <ul class="list-unstyled d-none d-md-flex gap-2 mb-0 flex-grow-1 slot-wadah-gi" id="bar-bandingkan-slot"></ul>
+            <button type="button" class="btn btn-link btn-sm text-body text-nowrap px-1" id="btn-hapus-semua-bandingkan">Hapus semua</button>
+            <a href="{{ url('/bandingkan') }}" class="btn btn-bandingkan text-nowrap" id="btn-bandingkan-sekarang">
+                Bandingkan<span class="d-none d-sm-inline"> sekarang</span> <span aria-hidden="true">&rarr;</span>
+            </a>
+        </div>
+    </aside>
+
     <script src="{{ asset('js/app.js') }}" defer></script>
+    <script src="{{ asset('js/compare.js') }}" defer></script>
     @stack('scripts')
 </body>
 </html>

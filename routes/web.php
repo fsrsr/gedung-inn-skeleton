@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'publik.home')->name('home');
 Route::view('/gedung', 'publik.katalog')->name('gedung.index');
+Route::view('/bandingkan', 'publik.bandingkan')->name('bandingkan');
 Route::get('/gedung/{slug}', [GedungPageController::class, 'show'])
     ->where('slug', '[a-z0-9-]+')
     ->name('gedung.show');
@@ -37,4 +38,6 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/gedung/{gedung}/edit', [AdminGedungPageController::class, 'edit'])
         ->whereNumber('gedung')
         ->name('gedung.edit');
+
+    Route::view('/master', 'admin.master.index')->name('master');
 });

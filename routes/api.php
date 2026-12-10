@@ -2,6 +2,11 @@
 
 use App\Http\Controllers\Api\V1\Admin\GambarController as AdminGambarController;
 use App\Http\Controllers\Api\V1\Admin\GedungController as AdminGedungController;
+use App\Http\Controllers\Api\V1\Admin\LayananController as AdminLayananController;
+use App\Http\Controllers\Api\V1\Admin\MasterController as AdminMasterController;
+use App\Services\MasterAdminService;
+use App\Http\Controllers\Api\V1\BandingkanController;
+use App\Http\Controllers\Api\V1\EstimasiController;
 use App\Http\Controllers\Api\V1\GedungController;
 use App\Http\Controllers\Api\V1\MasterController;
 use Illuminate\Http\Request;
@@ -28,6 +33,10 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::get('/gedung', [GedungController::class, 'index'])->name('gedung.index');
     Route::get('/gedung/{slug}', [GedungController::class, 'show'])->name('gedung.show');
     Route::get('/master', [MasterController::class, 'index'])->name('master');
+    Route::get('/bandingkan', [BandingkanController::class, 'index'])->name('bandingkan');
+    Route::post('/estimasi', [EstimasiController::class, 'store'])
+        ->middleware('throttle:estimasi')
+        ->name('estimasi');
 
     Route::middleware('auth:sanctum')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/gedung', [AdminGedungController::class, 'index'])->name('gedung.index');
@@ -40,5 +49,16 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('/gedung/{gedung}/gambar', [AdminGambarController::class, 'store'])->name('gambar.store');
         Route::patch('/gambar/{gambar}', [AdminGambarController::class, 'update'])->name('gambar.update');
         Route::delete('/gambar/{gambar}', [AdminGambarController::class, 'destroy'])->name('gambar.destroy');
+
+        Route::post('/gedung/{gedung}/layanan', [AdminLayananController::class, 'store'])->name('layanan.store');
+        Route::put('/layanan/{layanan}', [AdminLayananController::class, 'update'])->name('layanan.update');
+        Route::delete('/layanan/{layanan}', [AdminLayananController::class, 'destroy'])->name('layanan.destroy');
+
+        // Master (UC-11): kategori, jenis-acara, fasilitas. Kecamatan tetap.
+        $jenisMaster = array_keys(MasterAdminService::JENIS);
+        Route::get('/{jenis}', [AdminMasterController::class, 'index'])->whereIn('jenis', $jenisMaster)->name('master.index');
+        Route::post('/{jenis}', [AdminMasterController::class, 'store'])->whereIn('jenis', $jenisMaster)->name('master.store');
+        Route::put('/{jenis}/{id}', [AdminMasterController::class, 'update'])->whereIn('jenis', $jenisMaster)->whereNumber('id')->name('master.update');
+        Route::delete('/{jenis}/{id}', [AdminMasterController::class, 'destroy'])->whereIn('jenis', $jenisMaster)->whereNumber('id')->name('master.destroy');
     });
 });

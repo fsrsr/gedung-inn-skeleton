@@ -29,6 +29,15 @@ class AuthController extends Controller
         }
 
         $request->autentikasi();
+
+        // Buang hash password milik user sebelumnya di session yang sama (mis. akun lama dihapus atau
+        // password diganti lewat seeder tanpa logout). Tanpa ini, middleware AuthenticateSession
+        // Sanctum menganggap sesi tidak sah dan request API pertama langsung 401.
+        foreach (array_keys($request->session()->all()) as $kunci) {
+            if (str_starts_with($kunci, 'password_hash_')) {
+                $request->session()->forget($kunci);
+            }
+        }
         $request->session()->regenerate();
 
         return redirect()->intended(RouteServiceProvider::HOME)

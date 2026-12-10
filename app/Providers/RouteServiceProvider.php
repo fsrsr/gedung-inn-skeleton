@@ -28,6 +28,9 @@ class RouteServiceProvider extends ServiceProvider
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
 
+        // POST /api/v1/estimasi (docs/04-API-SPEC.md). IP hanya dipakai di cache, tidak disimpan.
+        RateLimiter::for('estimasi', fn (Request $request) => Limit::perMinute(30)->by('estimasi:' . $request->ip()));
+
         $this->routes(function () {
             Route::middleware('api')
                 ->prefix('api')
