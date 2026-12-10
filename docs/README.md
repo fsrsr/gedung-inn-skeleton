@@ -17,6 +17,7 @@ Platform pencarian, perbandingan, dan estimasi biaya sewa gedung serbaguna Kota 
 | 10 | [Gap Prototype](10-GAP-PROTOTYPE.md) | Hasil cek prototype Figma Make v5 vs spesifikasi, daftar gap P0/P1/P2 |
 | 11 | [Agent Brief](11-AGENT-BRIEF.md) | Instruksi untuk Claude Code (salin jadi `CLAUDE.md`) |
 | 12 | [Laporan Sprint 1](12-LAPORAN-SPRINT-1.md) | Hasil Sprint 1 (katalog & data), DoD, perubahan spesifikasi, tindak lanjut |
+| 13 | [Laporan Sprint 2](13-LAPORAN-SPRINT-2.md) | Hasil Sprint 2 (detail & admin dasar), DoD, keputusan teknis, tindak lanjut |
 
 ## Keputusan desain utama
 1. **Tidak ada booking dan tidak ada form inquiry.** Calon penyewa diarahkan ke kanal resmi pengelola dengan prioritas: situs booking resmi > situs web > WhatsApp > telepon.
