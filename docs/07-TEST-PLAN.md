@@ -9,10 +9,12 @@ Kolom "Hasil" diisi saat Sprint 5: Lulus / Gagal + catatan. Penguji sebaiknya **
 | TC-02 | Gedung draft tidak tampil | Set 1 gedung ke draft, buka katalog | Gedung tersebut tidak muncul | |
 | TC-03 | Cari kata kunci | Ketik "hall" | Hanya gedung dengan "hall" di nama/alamat, tanpa reload | |
 | TC-04 | Filter kapasitas | Kapasitas 300 | Semua hasil kapasitas_max >= 300 | |
-| TC-05 | Filter kombinasi | Kecamatan Coblong + harga maks 15 jt + fasilitas AC | Hasil memenuhi ketiga syarat | |
+| TC-05 | Filter kombinasi | Kecamatan Coblong + satuan Paket + harga maks 15 jt + fasilitas AC | Hasil memenuhi keempat syarat | |
 | TC-06 | Hasil kosong | Kapasitas 99999 | Pesan "Gedung tidak ditemukan" + tombol reset filter | |
 | TC-07 | URL filter | Salin URL setelah filter, buka di tab baru | Filter dan hasil sama | |
 | TC-08 | Input harga tidak valid | harga_max = "abc" lewat URL | 422 / filter diabaikan, halaman tidak error | |
+| TC-08a | Harga tanpa satuan | Satuan "Semua" | Kotak harga nonaktif dengan petunjuk "Pilih satuan harga dulu"; `?harga_max=5000000` tanpa `satuan` lewat URL diabaikan | |
+| TC-08b | Sort harga lintas satuan | Satuan "Semua", urutkan Harga termurah | Hasil dikelompokkan jam, sesi, hari, paket, lalu "by request"; muncul keterangan pengelompokan | |
 
 ## 2. Detail, compare, estimasi (UC-03, UC-04, UC-05)
 | ID | Skenario | Hasil yang diharapkan | Hasil |

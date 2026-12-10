@@ -32,6 +32,13 @@ Kolom kerja di Google Sheets (selain kolom template):
 | pic | Nama anggota |
 | catatan | Misal "harga dari brosur IG 2026" |
 
+Kolom harga yang sering keliru:
+| Kolom | Isi |
+|---|---|
+| satuan_harga | `jam`, `sesi`, `hari`, atau `paket`, sesuai cara pengelola menulis harga |
+| durasi_sesi_jam | Wajib jika satuan `sesi`, misalnya 6 untuk "1 sesi = 6 jam" |
+| durasi_minimal | Minimal sewa dalam satuan harga, 1 s.d. 30. Contoh "minimal 4 jam" -> `4`. Kosong dianggap 1. Untuk `paket` selalu 1 |
+
 ## 4. Skrip pengambilan data OSM
 
 > Skrip ini belum diuji langsung di jaringan. **Uji dulu kuerinya di https://overpass-turbo.eu** (tempel bagian `QUERY`, klik Run) untuk memastikan area "Kota Bandung" terbaca. Kalau hasilnya kosong, nama atau `admin_level` area di OSM mungkin berbeda: klik area di peta overpass-turbo untuk melihat tag aslinya.
@@ -64,7 +71,8 @@ out center tags;
 
 FIELDS = [
     "nama", "kategori", "kecamatan", "alamat", "kapasitas_min", "kapasitas_max",
-    "harga_mulai", "satuan_harga", "durasi_sesi_jam", "kontak_nama", "kontak_wa",
+    "harga_mulai", "satuan_harga", "durasi_sesi_jam", "durasi_minimal", "kontak_nama",
+    "kontak_wa",
     "kontak_telepon", "url_booking", "url_website", "instagram", "jenis_acara",
     "fasilitas", "deskripsi", "sumber_data", "sumber_id", "latitude", "longitude",
     # kolom kerja kurasi
@@ -162,6 +170,7 @@ Aturan main:
 - [ ] Gedung benar-benar disewakan untuk umum
 - [ ] Kanal kontak dicek masih aktif (link booking / website bisa dibuka, nomor WA terdaftar)
 - [ ] Harga + satuan (jam / sesi / hari / paket) dari sumber yang bisa ditunjukkan, catat di `catatan`
+- [ ] Minimal sewa (`durasi_minimal`), terutama untuk harga per jam
 - [ ] Kapasitas maksimal
 - [ ] Minimal 3 fasilitas dan 1 jenis acara
 - [ ] Minimal 3 foto (cantumkan sumber foto di caption)

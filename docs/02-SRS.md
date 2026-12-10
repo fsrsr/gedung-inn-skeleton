@@ -35,9 +35,9 @@ UC-08 s.d. UC-12 berprasyarat admin sudah login.
 |---|---|---|
 | FR-01 | Sistem menampilkan daftar gedung berstatus `publish`, 12 per halaman, berisi foto cover, nama, kategori, kecamatan, kapasitas maks, harga mulai | UC-01 |
 | FR-02 | Sistem menyediakan pencarian kata kunci pada nama dan alamat gedung | UC-02 |
-| FR-03 | Sistem menyediakan filter: kategori, kecamatan, jenis acara, harga min/max, kapasitas minimal, fasilitas (bisa lebih dari satu) | UC-02 |
+| FR-03 | Sistem menyediakan filter: kategori, kecamatan, jenis acara, satuan harga, harga min/max (berlaku dalam satuan yang dipilih), kapasitas minimal, fasilitas (bisa lebih dari satu) | UC-02 |
 | FR-04 | Perubahan filter memuat ulang daftar via AJAX tanpa reload, dan parameter filter tercermin di URL agar bisa dibagikan | UC-02 |
-| FR-05 | Sistem menyediakan sorting: harga termurah, harga termahal, kapasitas terbesar, terbaru | UC-02 |
+| FR-05 | Sistem menyediakan sorting: harga termurah, harga termahal, kapasitas terbesar, terbaru. Sort harga dikelompokkan per satuan jika satuan belum dipilih | UC-02 |
 | FR-06 | Halaman detail menampilkan galeri foto, deskripsi, kapasitas, harga & satuan, fasilitas, jenis acara, layanan tambahan, alamat + peta, kanal kontak, `terakhir_diverifikasi`, sumber data | UC-03 |
 | FR-07 | Pengguna dapat menambah gedung ke daftar bandingkan dari katalog atau detail; maksimal 3, disimpan di localStorage | UC-04 |
 | FR-08 | Halaman bandingkan menampilkan tabel berdampingan: harga, satuan, durasi minimal, **harga minimal sewa** (harga x durasi minimal), kapasitas, kategori, kecamatan, fasilitas (centang/silang), jenis acara, layanan tambahan, kanal kontak yang tersedia, plus tombol kontak utama tiap gedung. Nilai terbaik per baris disorot (lihat BR-05) | UC-04 |

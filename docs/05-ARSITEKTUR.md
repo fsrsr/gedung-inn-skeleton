@@ -96,6 +96,7 @@ public function scopeFilter($q, array $f)
             $w->where('nama', 'like', "%$v%")->orWhere('alamat', 'like', "%$v%")))
         ->when($f['kecamatan'] ?? null, fn($q, $v) => $q->where('kecamatan_id', $v))
         ->when($f['kapasitas'] ?? null, fn($q, $v) => $q->where('kapasitas_max', '>=', $v))
+        ->when($f['satuan'] ?? null, fn($q, $v) => $q->where('satuan_harga', $v))   // harga_min/max wajib bersama satuan
         ->when($f['harga_max'] ?? null, fn($q, $v) => $q->whereNotNull('harga_mulai')->where('harga_mulai', '<=', $v))
         ->when($f['jenis_acara'] ?? null, fn($q, $v) =>
             $q->whereHas('jenisAcara', fn($j) => $j->where('slug', $v)))
