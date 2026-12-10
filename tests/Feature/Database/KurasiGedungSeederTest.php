@@ -89,6 +89,17 @@ class KurasiGedungSeederTest extends TestCase
         $this->assertSame($slug, $g->slug);
     }
 
+    public function test_dijalankan_ulang_tidak_mengubah_tanggal_verifikasi(): void
+    {
+        $this->seed(KurasiGedungSeeder::class);
+        Gedung::where('sumber_id', 'osm:way/1')->update(['terakhir_diverifikasi' => '2026-01-15']);
+
+        $this->travel(10)->days();
+        $this->seed(KurasiGedungSeeder::class);
+
+        $this->assertSame('2026-01-15', Gedung::where('sumber_id', 'osm:way/1')->first()->terakhir_diverifikasi->toDateString());
+    }
+
     public function test_baris_salah_dilaporkan_dengan_pesan_bahasa_indonesia(): void
     {
         $service = app(GedungImportService::class);

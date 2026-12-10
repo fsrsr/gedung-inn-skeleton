@@ -107,7 +107,8 @@ class GedungImportService
      */
     public function importBaris(array $mentah, array $opsi = []): array
     {
-        $d = $this->normalisasi($mentah, $opsi['verifikasi_default'] ?? null);
+        $d = $this->normalisasi($mentah);
+        $verifikasiDefault = $opsi['verifikasi_default'] ?? null;
         $relasi = $this->cocokkanMaster($d);
         $foto = $this->daftarFoto($d['foto'] ?? null, $opsi['folder_foto'] ?? null);
 
@@ -128,7 +129,7 @@ class GedungImportService
 
         $gedung = $this->cariGedung($d);
 
-        return DB::transaction(function () use ($gedung, $data, $relasi, $foto) {
+        return DB::transaction(function () use ($gedung, $data, $relasi, $foto, $verifikasiDefault) {
             $aksi = $gedung->exists ? 'diperbarui' : 'dibuat';
 
             $gedung->fill([
@@ -153,7 +154,11 @@ class GedungImportService
                 'instagram' => $data['instagram'] ?? null,
                 'sumber_data' => $data['sumber_data'] ?? null,
                 'sumber_id' => $data['sumber_id'] ?? $gedung->sumber_id,
-                'terakhir_diverifikasi' => $data['terakhir_diverifikasi'] ?? $gedung->terakhir_diverifikasi,
+                // Tanggal dari CSV menang. Tanpa kolom tanggal, tanggal lama dipertahankan supaya
+                // menjalankan ulang seeder tidak "memverifikasi ulang" gedung secara diam-diam.
+                'terakhir_diverifikasi' => $data['terakhir_diverifikasi']
+                    ?? $gedung->terakhir_diverifikasi
+                    ?? $verifikasiDefault,
             ]);
             $gedung->save();
 
@@ -175,7 +180,7 @@ class GedungImportService
 
     // ---------------------------------------------------------------- Langkah
 
-    private function normalisasi(array $mentah, ?string $verifikasiDefault): array
+    private function normalisasi(array $mentah): array
     {
         $d = [];
         foreach ($mentah as $k => $v) {
@@ -215,8 +220,6 @@ class GedungImportService
             $d['satuan_harga'] = null;
             $d['durasi_sesi_jam'] = null;
         }
-
-        $d['terakhir_diverifikasi'] ??= $verifikasiDefault;
 
         return $d;
     }
