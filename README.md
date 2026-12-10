@@ -56,7 +56,11 @@ Laravel 10 (PHP 8.2+), MySQL/MariaDB (XAMPP), Blade, Bootstrap 5, jQuery, AJAX, 
 
 ### Data demo vs data asli
 - Gedung demo punya `sumber_id` `demo:1` s.d. `demo:20`, nama "... Contoh ...", nomor WA `62800...`, dan URL `*.example.com`. Semuanya fiktif.
-- Saat data asli siap (Sprint 4, import CSV): `php artisan migrate:fresh --seed`, lalu import CSV hasil kurasi dari menu admin.
+- Saat data asli siap: `php artisan migrate:fresh --seed` (data demo hilang), lalu masukkan data kurasi:
+  - **Sebelum import CSV admin jadi (Sprint 1 s.d. 3):** `php artisan db:seed --class=KurasiGedungSeeder`. Seeder membaca `scripts/data-collector/kandidat_kurasi.csv` (atau `KURASI_CSV` di `.env`) dan hanya mengambil baris `status_kurasi` = `lengkap` / `tanpa_harga`. Foto opsional: taruh di `scripts/data-collector/foto/`, isi kolom `foto` dengan nama file dipisah titik koma (contoh `aula-a-1.jpg;aula-a-2.jpg`) dan kolom `sumber_foto` untuk caption. Gedung tanpa foto, jenis acara, atau kanal kontak masuk sebagai draft (BR-04). Aman dijalankan ulang (upsert lewat `sumber_id`).
+  - **Mulai Sprint 4:** import CSV dari menu admin.
+- CSV dan foto kurasi tidak di-commit.
+- Koleksi Postman endpoint publik: `docs/postman/gedung-inn.postman_collection.json`.
 
 ### Kendala yang pernah muncul
 - **`The zip extension and unzip/7z commands are both missing`** saat `composer install`: aktifkan `extension=zip` di `C:\xampp\php\php.ini` (lihat Kebutuhan).

@@ -36,6 +36,9 @@ $card-box-shadow: 0 2px 10px rgba($gi-teks, .06);
 
 $enable-shadows: false;
 
+// Isian form putih di atas latar krem (login dan form admin)
+$input-bg: #fff;
+
 // 3. Bootstrap
 @import "bootstrap/scss/bootstrap";
 
@@ -99,18 +102,777 @@ $enable-shadows: false;
     background-color: var(--gi-hijau-muda);
 }
 
-// Sidebar admin
-.sidebar-admin {
+// Logo "gedunginn." dengan ikon gedung dalam kotak hijau
+.logo-gi {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    color: var(--gi-hijau);
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    text-decoration: none;
+
+    &:hover {
+        color: var(--gi-hijau);
+    }
+}
+
+.logo-gi-ikon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: .5rem;
     background-color: var(--gi-hijau);
-    min-height: 100vh;
+
+    svg {
+        width: 1.1rem;
+        height: 1.1rem;
+        fill: $white;
+    }
+}
+
+.logo-gi-kecil {
+    font-size: 1.125rem;
+}
+
+// Sidebar admin (putih, menu aktif hijau muda, sesuai prototype AdminPage-3)
+.sidebar-admin {
+    background-color: $white;
+    border-right: 1px solid $border-color;
+
+    @include media-breakpoint-up(lg) {
+        width: 240px;
+        flex-shrink: 0;
+        min-height: 100vh;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+    }
 
     .nav-link {
-        color: rgba($white, .8);
+        color: var(--gi-teks-redup);
+        border-radius: $border-radius;
 
-        &:hover,
-        &.active {
-            color: $white;
-            background-color: rgba($white, .1);
+        &:hover {
+            color: var(--gi-hijau);
+            background-color: var(--gi-krem);
         }
+
+        &.active {
+            color: var(--gi-hijau);
+            background-color: var(--gi-hijau-muda);
+            font-weight: 600;
+        }
+    }
+}
+
+.bar-admin-gi {
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2rem;
+    background-color: $white;
+    border-bottom: 1px solid $border-color;
+
+    .breadcrumb-item.active {
+        color: var(--gi-hijau);
+    }
+}
+
+.avatar-gi {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background-color: var(--gi-hijau-muda);
+    color: var(--gi-hijau);
+    font-size: $font-size-sm;
+    font-weight: 600;
+}
+
+.konten-admin-gi {
+    max-width: 1280px;
+}
+
+.table-gi {
+    --bs-table-bg: #{$white};
+
+    thead th {
+        background-color: var(--gi-hijau-muda);
+        color: var(--gi-teks-redup);
+        font-size: $font-size-sm;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    td,
+    th {
+        padding: .75rem 1rem;
+
+        @include media-breakpoint-down(md) {
+            padding: .625rem .5rem;
+        }
+    }
+}
+
+.thumb-gi {
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-shrink: 0;
+    border-radius: $border-radius;
+    object-fit: cover;
+    background-color: var(--gi-hijau-muda);
+}
+
+.thumb-gi-kosong {
+    display: inline-block;
+}
+
+.min-w-0 {
+    min-width: 0;
+}
+
+// Login admin
+.ikon-kotak-gi {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: $border-radius-lg;
+    background-color: var(--gi-hijau-muda);
+    color: var(--gi-hijau);
+    font-size: 1.5rem;
+}
+
+// Form admin
+.chip-cek-gi .btn {
+    --bs-btn-padding-x: .875rem;
+}
+
+.foto-admin-gi {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: $border-radius;
+    overflow: hidden;
+    background-color: var(--gi-hijau-muda);
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.foto-admin-gi-cover {
+    position: absolute;
+    top: .5rem;
+    left: .5rem;
+}
+
+.area-unggah-gi {
+    padding: 1.25rem;
+    border: 2px dashed $border-color;
+    border-radius: $border-radius-lg;
+    background-color: var(--gi-krem);
+    transition: border-color .15s ease, background-color .15s ease;
+}
+
+.area-unggah-gi-aktif {
+    border-color: var(--gi-hijau);
+    background-color: var(--gi-hijau-muda);
+}
+
+#syarat-publish li {
+    padding-left: 1.5rem;
+    position: relative;
+    margin-bottom: .25rem;
+
+    &::before {
+        position: absolute;
+        left: 0;
+        font-weight: 700;
+    }
+
+    &.syarat-ok::before {
+        content: "\2713";
+        color: $success;
+    }
+
+    &.syarat-kurang {
+        color: var(--gi-teks-redup);
+
+        &::before {
+            content: "\2022";
+        }
+    }
+}
+
+// =====================================================================
+// Katalog (S1-3, S1-4)
+// =====================================================================
+.ls-lebar {
+    letter-spacing: .08em;
+}
+
+.ikon-gi {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+    fill: currentColor;
+}
+
+.card-gedung {
+    overflow: hidden;
+    transition: box-shadow .15s ease, transform .15s ease;
+
+    &:hover {
+        box-shadow: 0 6px 20px rgba($gi-teks, .1);
+        transform: translateY(-2px);
+    }
+}
+
+.card-gedung-foto {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background-color: var(--gi-hijau-muda);
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.card-gedung-tanpa-foto {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gi-teks-redup);
+    font-size: $font-size-sm;
+}
+
+.badge-gi-kategori,
+.badge-gi-foto {
+    position: absolute;
+    font-weight: 500;
+}
+
+.badge-gi-kategori {
+    top: .75rem;
+    left: .75rem;
+    background-color: rgba($white, .92);
+    color: var(--gi-teks);
+}
+
+.badge-gi-foto {
+    right: .75rem;
+    bottom: .75rem;
+    background-color: rgba($gi-teks, .6);
+    color: $white;
+}
+
+.link-gi-judul {
+    color: var(--gi-teks);
+    text-decoration: none;
+
+    &:hover,
+    &:focus {
+        color: var(--gi-hijau);
+        text-decoration: underline;
+    }
+}
+
+.harga-gi {
+    color: var(--gi-hijau);
+    font-size: 1.375rem;
+    font-weight: 700;
+}
+
+.harga-gi-request {
+    font-size: 1.125rem;
+}
+
+.filter-gi-fasilitas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: .5rem;
+}
+
+@include media-breakpoint-up(lg) {
+    .filter-gi {
+        position: sticky;
+        top: 1rem;
+    }
+}
+
+@include media-breakpoint-down(lg) {
+    .filter-gi .card {
+        box-shadow: none;
+        border-radius: 0;
+    }
+}
+
+.pagination-gi {
+    --bs-pagination-border-radius: #{$border-radius};
+}
+
+// =====================================================================
+// Detail gedung (S2-2)
+// =====================================================================
+.badge-gi-kategori-detail {
+    background-color: var(--gi-hijau-muda);
+    color: var(--gi-hijau);
+    font-weight: 500;
+}
+
+// Galeri: 1 foto besar + 3 kecil (di HP hanya foto utama)
+.galeri-gi {
+    display: grid;
+    gap: .5rem;
+    grid-template-columns: 1fr;
+    height: 240px;
+
+    @include media-breakpoint-up(md) {
+        grid-template-columns: 2fr 1fr 1fr;
+        grid-template-rows: 1fr 1fr;
+        height: 420px;
+    }
+
+    &.galeri-gi-tunggal,
+    &.galeri-gi-kosong {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr;
+    }
+}
+
+.galeri-gi-item {
+    position: relative;
+    display: block;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    border-radius: $border-radius-lg;
+    background-color: var(--gi-hijau-muda);
+    min-height: 0;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform .3s ease;
+    }
+
+    &:hover img {
+        transform: scale(1.03);
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--gi-amber);
+        outline-offset: 2px;
+    }
+
+    .placeholder {
+        display: block;
+    }
+}
+
+@include media-breakpoint-up(md) {
+    .galeri-gi-utama {
+        grid-row: 1 / span 2;
+    }
+
+    // 4 foto atau lebih: foto ke-4 mengisi baris kedua kolom 2-3
+    .galeri-gi > .galeri-gi-item:nth-child(4) {
+        grid-column: 2 / span 2;
+    }
+
+    // 2 foto: besar + 1 tinggi. 3 foto: besar + 2 bertumpuk.
+    .galeri-gi.galeri-gi-n2,
+    .galeri-gi.galeri-gi-n3 {
+        grid-template-columns: 2fr 1fr;
+    }
+
+    .galeri-gi.galeri-gi-n2 > .galeri-gi-item:nth-child(2) {
+        grid-row: 1 / span 2;
+    }
+}
+
+.galeri-gi-tanpa-foto {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gi-teks-redup);
+}
+
+.galeri-gi-lebih {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba($gi-teks, .45);
+    color: $white;
+    font-weight: 600;
+}
+
+.carousel-gi-img {
+    max-height: 75vh;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+.info-gi {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: .75rem 1rem;
+    border-radius: $border-radius;
+    background-color: $white;
+    box-shadow: var(--gi-bayangan);
+}
+
+.chip-gi {
+    padding: .25rem .75rem;
+    border-radius: 50rem;
+    background-color: var(--gi-hijau-muda);
+    color: var(--gi-hijau);
+    font-size: $font-size-sm;
+}
+
+.teks-paragraf {
+    white-space: pre-line;
+}
+
+[data-isi="layanan"] .list-group-item {
+    background-color: transparent;
+}
+
+.peta-gi {
+    aspect-ratio: 16 / 9;
+    max-height: 320px;
+    width: 100%;
+    border-radius: $border-radius;
+    overflow: hidden;
+    background-color: var(--gi-hijau-muda);
+
+    iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+}
+
+@include media-breakpoint-up(lg) {
+    // Sticky, tapi tidak lebih tinggi dari layar: total estimasi selalu bisa dilihat.
+    .kolom-kontak-gi {
+        position: sticky;
+        top: 1rem;
+        max-height: calc(100vh - 2rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 2px; // ruang untuk bayangan kartu
+        margin: -2px;
+    }
+
+    body.ada-bar-bandingkan .kolom-kontak-gi {
+        max-height: calc(100vh - 7.5rem);
+    }
+}
+
+#kontak-sekunder .btn {
+    flex: 1 1 auto;
+}
+
+// =====================================================================
+// Bandingkan & estimasi (Sprint 3)
+// =====================================================================
+.badge-bandingkan-gi {
+    background-color: var(--gi-amber);
+    color: var(--gi-teks);
+    font-size: .7rem;
+}
+
+.btn-bandingkan-muda.aktif {
+    background-color: var(--gi-amber);
+    border-color: var(--gi-amber);
+    color: var(--gi-teks);
+}
+
+// Floating bar bandingkan (prototype HomeScreen-Bandingkan)
+.bar-bandingkan-gi {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: $zindex-fixed;
+    padding: .75rem 0;
+    background-color: $white;
+    border-top: 1px solid $border-color;
+    box-shadow: 0 -4px 16px rgba($gi-teks, .08);
+}
+
+// Ruang di bawah halaman supaya footer tidak tertutup bar; toast naik ke atas bar
+body.ada-bar-bandingkan {
+    padding-bottom: 5.5rem;
+
+    #toast-wadah {
+        bottom: 4.75rem !important;
+    }
+}
+
+@include media-breakpoint-down(md) {
+    .bar-bandingkan-gi {
+        padding: .5rem 0;
+
+        .btn-bandingkan {
+            --bs-btn-padding-x: .75rem;
+            --bs-btn-font-size: #{$font-size-sm};
+        }
+    }
+
+    body.ada-bar-bandingkan {
+        padding-bottom: 4.5rem;
+
+        #toast-wadah {
+            bottom: 3.75rem !important;
+        }
+    }
+}
+
+.slot-wadah-gi {
+    min-width: 0;
+}
+
+.slot-bandingkan-gi {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: .375rem .5rem;
+    border: 1px solid $border-color;
+    border-radius: $border-radius;
+    font-size: $font-size-sm;
+
+    img {
+        width: 2rem;
+        height: 2rem;
+        flex-shrink: 0;
+        border-radius: .25rem;
+        object-fit: cover;
+    }
+}
+
+.slot-bandingkan-gi-kosong {
+    justify-content: center;
+    border-style: dashed;
+    color: var(--gi-teks-redup);
+
+    a {
+        color: inherit;
+    }
+}
+
+// Tabel bandingkan
+.legenda-sorotan-gi {
+    display: inline-block;
+    width: .875rem;
+    height: .875rem;
+    margin-right: .25rem;
+    vertical-align: -2px;
+    border-radius: .2rem;
+    background-color: var(--gi-sorotan);
+    border: 1px solid darken($gi-sorotan, 15%);
+}
+
+.tabel-bandingkan-gi {
+    --bs-table-bg: #{$white};
+    min-width: 640px;
+    table-layout: fixed;
+
+    th,
+    td {
+        padding: .875rem 1rem;
+        vertical-align: top;
+    }
+
+    // Kolom label tetap terlihat saat tabel digeser di HP (TC-16)
+    th[scope="row"],
+    .kolom-label-gi {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        width: 9.5rem;
+        background-color: var(--gi-krem);
+        color: var(--gi-teks-redup);
+        font-size: $font-size-sm;
+        font-weight: 500;
+    }
+
+    .kolom-gedung-gi {
+        width: 15rem;
+        font-weight: 400;
+    }
+
+    .kolom-tambah-gi {
+        width: 12rem;
+        vertical-align: middle;
+    }
+
+    .baris-fasilitas-gi td,
+    .baris-fasilitas-gi th {
+        padding-top: .5rem;
+        padding-bottom: .5rem;
+    }
+
+    @include media-breakpoint-down(md) {
+        th[scope="row"],
+        .kolom-label-gi {
+            width: 7rem;
+        }
+
+        .kolom-gedung-gi {
+            width: 12.5rem;
+        }
+    }
+}
+
+.tabel-bandingkan-scroll {
+    overflow-y: hidden; // hanya geser horizontal
+
+    &:focus-visible {
+        outline: 3px solid var(--gi-amber);
+    }
+}
+
+.foto-bandingkan-gi {
+    aspect-ratio: 16 / 10;
+    border-radius: $border-radius;
+    overflow: hidden;
+    background-color: var(--gi-hijau-muda);
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.foto-bandingkan-gi-kosong {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gi-teks-redup);
+    font-size: $font-size-sm;
+}
+
+.slot-tambah-gi {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 16 / 10;
+    border: 2px dashed $border-color;
+    border-radius: $border-radius;
+    color: var(--gi-teks-redup);
+    font-size: $font-size-sm;
+    text-decoration: none;
+
+    &:hover {
+        border-color: var(--gi-hijau);
+        color: var(--gi-hijau);
+    }
+}
+
+.cek-ada-gi {
+    color: var(--gi-hijau);
+    font-weight: 700;
+}
+
+.cek-tidak-gi {
+    color: $gray-500;
+}
+
+// Widget estimasi
+.input-group-durasi-gi .form-control {
+    max-width: 5rem;
+}
+
+.qty-estimasi-gi {
+    width: 5rem;
+    flex-shrink: 0;
+}
+
+.rincian-estimasi-gi li + li {
+    border-top: 1px dashed $border-color;
+}
+
+// Master data
+.master-gi {
+    max-width: 720px;
+}
+
+// Daftar di dalam kartu putih: tanpa latar krem bawaan list-group
+.card .list-group-flush .list-group-item {
+    background-color: transparent;
+}
+// Kartu angka ringkas (statistik kontak, hasil import)
+.stat-gi {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    padding: 1rem 1.25rem;
+
+    &.stat-gi-kecil {
+        padding: .625rem .5rem;
+        border-radius: $border-radius;
+        background-color: var(--gi-krem);
+    }
+}
+
+.stat-gi-label {
+    font-size: $font-size-sm;
+    color: var(--gi-teks-redup);
+}
+
+.stat-gi-angka {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--gi-hijau);
+    font-variant-numeric: tabular-nums;
+
+    .stat-gi-kecil & {
+        font-size: 1.375rem;
+    }
+}
+
+.stat-gi-angka-teks {
+    font-size: 1.25rem;
+}
+
+// Batang rincian kanal di halaman statistik
+.batang-gi {
+    height: .5rem;
+    background-color: var(--gi-hijau-muda);
+
+    .progress-bar {
+        background-color: var(--gi-hijau);
+    }
+}
+
+// Kolom nama gedung di tabel statistik tidak boleh terjepit kolom angka
+.kolom-nama-gi {
+    min-width: 11rem;
+
+    @include media-breakpoint-up(lg) {
+        min-width: 16rem;
     }
 }

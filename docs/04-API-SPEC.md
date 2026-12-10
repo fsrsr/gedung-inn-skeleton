@@ -40,13 +40,18 @@ Kode status: 200, 201, 204, 401, 403, 404, 419, 422, 429, 500.
 | kategori | slug | `kategori=convention-hall` |
 | kecamatan | id | `kecamatan=5` |
 | jenis_acara | slug | `jenis_acara=pernikahan` |
-| harga_min, harga_max | int | `harga_max=15000000` |
+| satuan | enum | `jam`, `sesi`, `hari`, `paket` |
+| harga_min, harga_max | int, **wajib bersama `satuan`** | `satuan=paket&harga_max=15000000` |
 | kapasitas | int (minimal) | `kapasitas=300` |
 | fasilitas[] | id, bisa banyak (AND) | `fasilitas[]=1&fasilitas[]=4` |
 | sort | enum | `harga_asc`, `harga_desc`, `kapasitas_desc`, `terbaru` |
 | page, per_page | int | per_page maks 24 |
 
-Gedung dengan `harga_mulai` NULL tetap muncul kecuali filter harga diisi; saat sort harga, diletakkan paling akhir.
+Gedung dengan `harga_mulai` NULL tetap muncul kecuali filter `satuan` atau harga diisi; saat sort harga, diletakkan paling akhir.
+
+Harga hanya dibandingkan dalam satuan yang sama (Rp/jam tidak setara Rp/paket):
+- `harga_min`/`harga_max` tanpa `satuan` ditolak 422 dengan pesan "Pilih satuan harga terlebih dahulu."
+- Sort `harga_asc`/`harga_desc` tanpa filter `satuan` mengelompokkan hasil per satuan (jam, sesi, hari, paket), lalu harga di dalam tiap kelompok.
 
 ### GET /gedung/{slug}, potongan respons kanal kontak
 ```json
@@ -60,6 +65,19 @@ Gedung dengan `harga_mulai` NULL tetap muncul kecuali filter harga diisi; saat s
 ```
 Disusun server-side oleh `KanalKontakService` sesuai BR-02.
 
+### GET /bandingkan?ids=1,2,3, potongan respons
+```json
+"data": {
+  "gedung": [ { "id": 2, "nama": "...", "harga_minimal_sewa": 900000, "fasilitas": [1, 4], "kanal_tersedia": ["website", "whatsapp"], "kontak": { "utama": { }, "sekunder": [ ] } } ],
+  "fasilitas": [ { "id": 1, "nama": "AC" }, { "id": 4, "nama": "Proyektor" } ],
+  "sorotan": { "harga_minimal_sewa": [2], "kapasitas": [1], "fasilitas": [2] },
+  "tidak_tersedia": [3]
+}
+```
+- Urutan `gedung` mengikuti urutan `ids`. Maks 3 id (422 jika lebih).
+- `sorotan` dihitung server (`BandingkanService`, BR-05): harga minimal sewa terendah hanya antar gedung dengan satuan yang sama (minimal 2 gedung), kapasitas terbesar, fasilitas terbanyak. Nilai seri disorot semua; jika semua sama, tidak ada yang disorot.
+- `tidak_tersedia`: id yang sudah tidak `publish` atau terhapus, untuk dibuang dari daftar bandingkan di localStorage.
+
 ### POST /estimasi
 Request:
 ```json
@@ -71,7 +89,7 @@ Request:
   "layanan": [ { "id": 3, "qty": 1 }, { "id": 5, "qty": 20 } ]
 }
 ```
-`tanggal_rencana` opsional, hanya dipakai untuk isi pesan WA.
+`tanggal_rencana` opsional (tidak boleh sebelum hari ini), hanya dipakai untuk isi pesan WA. `qty` hanya dipakai untuk layanan `per_unit` (1 s.d. 1.000). Satuan `paket` selalu dihitung durasi 1.
 
 Response 200:
 ```json
@@ -107,6 +125,12 @@ Request (dikirim lewat `navigator.sendBeacon` sebagai `FormData`, token CSRF di 
 gedung_id=7&kanal=whatsapp&dengan_estimasi=1&_token=xxxx
 ```
 Response: `204 No Content`. Jika gagal, frontend tidak menampilkan error (pengalihan tetap jalan).
+
+Validasi (`StoreKlikRequest`, 422):
+- `gedung_id` wajib, gedung berstatus `publish` dan tidak terhapus.
+- `kanal` salah satu dari `booking`, `website`, `whatsapp`, `telepon`, `instagram`, **dan** dimiliki gedung itu (klik ke kanal yang kosong tidak dicatat).
+- `dengan_estimasi` opsional, `0`/`1`.
+- Throttle 30/menit per IP (limiter `klik`); IP hanya kunci cache, tidak disimpan.
 
 ## 3. Endpoint admin
 Semua di bawah middleware `auth:sanctum` (mode stateful, cookie session). Login di route web.
@@ -144,13 +168,18 @@ Respons `GET /admin/statistik-klik`:
     "total": 214,
     "per_kanal": { "whatsapp": 131, "booking": 47, "website": 25, "telepon": 6, "instagram": 5 },
     "persen_dengan_estimasi": 38.3,
+    "gedung": null,
     "per_gedung": [
-      { "gedung_id": 7, "nama": "Contoh Hall", "total": 41, "whatsapp": 30, "booking": 8, "website": 3 }
+      { "gedung_id": 7, "nama": "Contoh Hall", "slug": "contoh-hall", "status": "publish", "total": 41,
+        "dengan_estimasi": 15, "booking": 8, "website": 3, "whatsapp": 30, "telepon": 0, "instagram": 0 }
     ],
     "harian": [ { "tanggal": "2026-12-01", "total": 6 } ]
   }
 }
 ```
+- Tanpa `dari`/`sampai`: 30 hari terakhir sampai hari ini. Rentang inklusif, maksimal 366 hari, zona waktu Asia/Jakarta.
+- `gedung` berisi `{id, nama}` jika difilter `gedung_id`. `status` per gedung bisa `publish`, `draft`, atau `dihapus` (klik gedung yang sudah dihapus tetap dihitung).
+- `harian` berisi setiap hari dalam rentang, hari tanpa klik bernilai 0.
 
 Respons `POST /admin/import`:
 ```json
@@ -161,10 +190,19 @@ Respons `POST /admin/import`:
     "errors": [
       { "baris": 7, "pesan": "Kecamatan 'Cibiru Hilir' tidak ditemukan" },
       { "baris": 19, "pesan": "url_website harus diawali http:// atau https://" }
+    ],
+    "peringatan": [
+      { "baris": 12, "nama": "Contoh Hall", "pesan": "Status diturunkan ke draft: Belum ada kanal kontak" }
     ]
   }
 }
 ```
+- Request `multipart/form-data`, field `file`: wajib `.csv` berisi teks, maks 2 MB dan 1.000 baris. Pemisah koma atau titik koma (CSV Excel Indonesia) dikenali otomatis.
+- File ditolak seluruhnya (422 di `errors.file`) jika bukan CSV, kosong, atau header tidak punya kolom wajib (`nama`, `kategori`, `kecamatan`, `alamat`, `kapasitas_max`).
+- `baris` = nomor baris di file (header = baris 1). Tiap error juga membawa `nama`.
+- Gedung baru berstatus `draft`; gedung yang diperbarui mempertahankan status, kecuali gedung `publish` yang tidak lagi memenuhi BR-04 (diturunkan ke `draft`, dilaporkan di `peringatan`). Kolom `foto` diabaikan.
+- Gedung yang sama (sumber_id, atau nama jika sumber_id kosong) dua kali dalam satu file: baris kedua gagal.
+- Hasil tiap import dicatat di tabel `import_logs`.
 
 ## 4. Koleksi Postman
 Simpan di repo: `docs/postman/gedung-inn.postman_collection.json`, environment variable `base_url`. Tiap endpoint minimal 1 contoh sukses dan 1 contoh gagal validasi.

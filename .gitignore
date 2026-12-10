@@ -25,6 +25,7 @@ yarn-error.log
 scripts/data-collector/*.csv
 scripts/data-collector/kecamatan_osm.json
 scripts/data-collector/.venv/
+scripts/data-collector/foto/
 __pycache__/
 
 # OS

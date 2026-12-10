@@ -16,6 +16,10 @@ Platform pencarian, perbandingan, dan estimasi biaya sewa gedung serbaguna Kota 
 | 09 | [Pengumpulan Data](09-PENGUMPULAN-DATA.md) | Pipeline OSM -> kurasi -> import, skrip Python, checklist verifikasi |
 | 10 | [Gap Prototype](10-GAP-PROTOTYPE.md) | Hasil cek prototype Figma Make v5 vs spesifikasi, daftar gap P0/P1/P2 |
 | 11 | [Agent Brief](11-AGENT-BRIEF.md) | Instruksi untuk Claude Code (salin jadi `CLAUDE.md`) |
+| 12 | [Laporan Sprint 1](12-LAPORAN-SPRINT-1.md) | Hasil Sprint 1 (katalog & data), DoD, perubahan spesifikasi, tindak lanjut |
+| 13 | [Laporan Sprint 2](13-LAPORAN-SPRINT-2.md) | Hasil Sprint 2 (detail & admin dasar), DoD, keputusan teknis, tindak lanjut |
+| 14 | [Laporan Sprint 3](14-LAPORAN-SPRINT-3.md) | Hasil Sprint 3 (bandingkan & estimasi), DoD, keputusan teknis, tindak lanjut |
+| 15 | [Laporan Sprint 4](15-LAPORAN-SPRINT-4.md) | Hasil Sprint 4 (klik, statistik, import CSV), DoD, keputusan teknis, evaluasi, tindak lanjut |
 
 ## Keputusan desain utama
 1. **Tidak ada booking dan tidak ada form inquiry.** Calon penyewa diarahkan ke kanal resmi pengelola dengan prioritas: situs booking resmi > situs web > WhatsApp > telepon.
@@ -25,5 +29,6 @@ Platform pencarian, perbandingan, dan estimasi biaya sewa gedung serbaguna Kota 
 5. Harga gedung boleh kosong ("by request"); estimasi hanya untuk gedung yang punya harga.
 6. Admin login via session web, endpoint admin dilindungi Sanctum mode stateful.
 7. Metode: sprint 1 minggu (iterative-incremental).
+8. **Harga hanya dibandingkan dalam satuan yang sama** (jam, sesi, hari, paket). Filter harga wajib memilih satuan; sort harga tanpa satuan dikelompokkan per satuan (keputusan Sprint 1).
 
 Taruh folder ini di repo sebagai `docs/`.

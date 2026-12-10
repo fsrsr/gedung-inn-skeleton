@@ -1,0 +1,2211 @@
+{
+  "info": {
+    "name": "Gedung Inn - API",
+    "description": "Endpoint /api/v1 (docs/04-API-SPEC.md). Isi variabel base_url sesuai server lokal. Data contoh: php artisan db:seed --class=DemoGedungSeeder. Endpoint admin: lihat deskripsi folder \"Admin (login dulu)\".",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "slug_gedung",
+      "value": "isi-slug-gedung"
+    },
+    {
+      "key": "admin_email",
+      "value": "admin@gedunginn.test"
+    },
+    {
+      "key": "admin_password",
+      "value": ""
+    },
+    {
+      "key": "gedung_id",
+      "value": ""
+    },
+    {
+      "key": "gambar_id",
+      "value": ""
+    },
+    {
+      "key": "ids_bandingkan",
+      "value": "1,2,3"
+    },
+    {
+      "key": "layanan_id",
+      "value": ""
+    },
+    {
+      "key": "master_id",
+      "value": ""
+    },
+    {
+      "key": "gedung_id_klik",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Gedung",
+      "item": [
+        {
+          "name": "Daftar gedung (default)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/gedung",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gedung"
+              ],
+              "query": []
+            },
+            "description": "200. 12 gedung publish per halaman, urutan terbaru."
+          }
+        },
+        {
+          "name": "Daftar gedung - filter kombinasi",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/gedung?q=contoh&kecamatan=1&kapasitas=300&satuan=paket&harga_max=150000000&fasilitas[]=1&sort=harga_asc&per_page=12",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gedung"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "contoh"
+                },
+                {
+                  "key": "kecamatan",
+                  "value": "1"
+                },
+                {
+                  "key": "kapasitas",
+                  "value": "300"
+                },
+                {
+                  "key": "satuan",
+                  "value": "paket"
+                },
+                {
+                  "key": "harga_max",
+                  "value": "150000000"
+                },
+                {
+                  "key": "fasilitas[]",
+                  "value": "1"
+                },
+                {
+                  "key": "sort",
+                  "value": "harga_asc"
+                },
+                {
+                  "key": "per_page",
+                  "value": "12"
+                }
+              ]
+            },
+            "description": "200. Filter kombinasi (TC-05). harga_min/harga_max wajib bersama satuan. Ganti id kecamatan/fasilitas sesuai GET /master."
+          }
+        },
+        {
+          "name": "Daftar gedung - kategori & jenis acara",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/gedung?kategori=convention-hall&jenis_acara=pernikahan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gedung"
+              ],
+              "query": [
+                {
+                  "key": "kategori",
+                  "value": "convention-hall"
+                },
+                {
+                  "key": "jenis_acara",
+                  "value": "pernikahan"
+                }
+              ]
+            },
+            "description": "200. Kategori dan jenis acara memakai slug."
+          }
+        },
+        {
+          "name": "Daftar gedung - hasil kosong",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/gedung?kapasitas=99999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gedung"
+              ],
+              "query": [
+                {
+                  "key": "kapasitas",
+                  "value": "99999"
+                }
+              ]
+            },
+            "description": "200, data kosong, message 'Gedung tidak ditemukan' (TC-06)."
+          }
+        },
+        {
+          "name": "Daftar gedung - gagal validasi",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/gedung?harga_max=abc&per_page=50",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gedung"
+              ],
+              "query": [
+                {
+                  "key": "harga_max",
+                  "value": "abc"
+                },
+                {
+                  "key": "per_page",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": "422 {success:false, message:'Data tidak valid', errors:{...}} (TC-08)."
+          }
+        },
+        {
+          "name": "Daftar gedung - harga tanpa satuan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/gedung?harga_max=5000000",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gedung"
+              ],
+              "query": [
+                {
+                  "key": "harga_max",
+                  "value": "5000000"
+                }
+              ]
+            },
+            "description": "422. errors.harga_max: 'Pilih satuan harga terlebih dahulu.'"
+          }
+        },
+        {
+          "name": "Detail gedung",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/gedung/{{slug_gedung}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gedung",
+                "{{slug_gedung}}"
+              ],
+              "query": []
+            },
+            "description": "200. Detail gedung publish + kontak.utama dan kontak.sekunder disusun server (BR-02). Ganti variabel slug_gedung dengan slug dari \"Daftar gedung (default)\"."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Ada kontak', () => pm.expect(pm.response.json().data).to.have.property('kontak'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail gedung - tidak ditemukan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/gedung/tidak-ada",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gedung",
+                "tidak-ada"
+              ],
+              "query": []
+            },
+            "description": "404 {success:false, message:\"Data tidak ditemukan.\"}. Gedung draft atau terhapus juga 404 (TC-11)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Master",
+      "item": [
+        {
+          "name": "Master data filter",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/master",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "master"
+              ],
+              "query": []
+            },
+            "description": "200. Kategori, kecamatan, jenis acara, fasilitas untuk dropdown."
+          }
+        },
+        {
+          "name": "Endpoint tidak dikenal",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tidak-ada",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tidak-ada"
+              ],
+              "query": []
+            },
+            "description": "404 {success:false, message:'Data tidak ditemukan.'}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bandingkan & Estimasi",
+      "description": "GET /bandingkan tidak butuh CSRF. POST /estimasi dikirim dari halaman sendiri sehingga wajib token CSRF: jalankan dulu \"Admin (login dulu) / 1. Ambil cookie CSRF\" (tidak perlu login). Tanpa token: 419 (TC-71). Throttle estimasi 30/menit.",
+      "item": [
+        {
+          "name": "Bandingkan gedung",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/bandingkan?ids={{ids_bandingkan}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "bandingkan"
+              ],
+              "query": [
+                {
+                  "key": "ids",
+                  "value": "{{ids_bandingkan}}"
+                }
+              ]
+            },
+            "description": "200. Maks 3 id, urutan sesuai permintaan. data.sorotan berisi id gedung dengan harga minimal sewa terendah (dalam satuan yang sama), kapasitas terbesar, fasilitas terbanyak. data.tidak_tersedia = id yang sudah tidak publish (BR-05)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bandingkan - lebih dari 3",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/bandingkan?ids=1,2,3,4",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "bandingkan"
+              ],
+              "query": [
+                {
+                  "key": "ids",
+                  "value": "1,2,3,4"
+                }
+              ]
+            },
+            "description": "422 \"Maksimal 3 gedung yang bisa dibandingkan.\""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Estimasi biaya",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/estimasi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "estimasi"
+              ],
+              "query": []
+            },
+            "description": "200. Total dihitung EstimasiService (BR-01). whatsapp_url berisi pesan dengan total yang sama (TC-35); null jika gedung tanpa WA. Ganti gedung_id dan id layanan sesuai data lokal (lihat GET /api/v1/gedung/{slug}).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gedung_id\": 1,\n  \"durasi\": 6,\n  \"jumlah_tamu\": 50,\n  \"tanggal_rencana\": \"2027-03-14\",\n  \"layanan\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.cookies.get('XSRF-TOKEN');",
+                  "if (token) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: decodeURIComponent(token) }); }",
+                  "pm.request.headers.upsert({ key: 'Referer', value: pm.collectionVariables.get('base_url') + '/gedung' });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Estimasi - di bawah minimal sewa",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/estimasi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "estimasi"
+              ],
+              "query": []
+            },
+            "description": "422 \"Minimal sewa {n} {satuan}.\" jika durasi < durasi_minimal gedung (TC-21). Durasi 0 atau negatif: \"Durasi minimal 1.\" (TC-20).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gedung_id\": 1,\n  \"durasi\": 1,\n  \"jumlah_tamu\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.cookies.get('XSRF-TOKEN');",
+                  "if (token) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: decodeURIComponent(token) }); }",
+                  "pm.request.headers.upsert({ key: 'Referer', value: pm.collectionVariables.get('base_url') + '/gedung' });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Estimasi - gedung by request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/estimasi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "estimasi"
+              ],
+              "query": []
+            },
+            "description": "422 \"Harga gedung ini by request...\" Ganti gedung_id dengan gedung tanpa harga.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gedung_id\": 7,\n  \"durasi\": 1,\n  \"jumlah_tamu\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.cookies.get('XSRF-TOKEN');",
+                  "if (token) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: decodeURIComponent(token) }); }",
+                  "pm.request.headers.upsert({ key: 'Referer', value: pm.collectionVariables.get('base_url') + '/gedung' });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Klik kontak",
+      "description": "POST /klik meniru navigator.sendBeacon (FormData). Dikirim dari halaman sendiri sehingga wajib token CSRF: jalankan dulu \"Admin (login dulu) / 1. Ambil cookie CSRF\" (tidak perlu login). Tanpa token: 419. Throttle 30/menit per IP (TC-39). Isi variabel gedung_id_klik dengan id gedung publish yang punya WhatsApp.",
+      "item": [
+        {
+          "name": "Catat klik",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/klik",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "klik"
+              ],
+              "query": []
+            },
+            "description": "204 No Content. Tercatat di klik_kontak: gedung, kanal, dengan_estimasi, waktu. Tanpa IP (BR-03, TC-37).",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "gedung_id",
+                  "value": "{{gedung_id_klik}}",
+                  "type": "text"
+                },
+                {
+                  "key": "kanal",
+                  "value": "whatsapp",
+                  "type": "text"
+                },
+                {
+                  "key": "dengan_estimasi",
+                  "value": "1",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.cookies.get('XSRF-TOKEN');",
+                  "if (token) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: decodeURIComponent(token) }); }",
+                  "pm.request.headers.upsert({ key: 'Referer', value: pm.collectionVariables.get('base_url') + '/gedung' });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Catat klik - kanal tidak dikenal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/klik",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "klik"
+              ],
+              "query": []
+            },
+            "description": "422, tidak tersimpan (TC-40). Kanal yang tidak dimiliki gedung juga 422.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "gedung_id",
+                  "value": "{{gedung_id_klik}}",
+                  "type": "text"
+                },
+                {
+                  "key": "kanal",
+                  "value": "abc",
+                  "type": "text"
+                },
+                {
+                  "key": "dengan_estimasi",
+                  "value": "1",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.cookies.get('XSRF-TOKEN');",
+                  "if (token) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: decodeURIComponent(token) }); }",
+                  "pm.request.headers.upsert({ key: 'Referer', value: pm.collectionVariables.get('base_url') + '/gedung' });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin (login dulu)",
+      "description": "Endpoint /api/v1/admin/* memakai Sanctum mode stateful (cookie session), sama seperti halaman admin. Urutan: 1) Ambil cookie CSRF, 2) Login admin, lalu request lain. Script folder ini otomatis mengirim header X-XSRF-TOKEN (dari cookie XSRF-TOKEN) dan Referer (supaya dianggap request dari domain stateful). Isi variabel admin_email dan admin_password sesuai .env lokal Anda. Jangan simpan kata sandi asli di file koleksi yang di-commit. Tanpa login, semua endpoint admin mengembalikan 401 JSON (TC-54).",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const token = pm.cookies.get('XSRF-TOKEN');",
+              "if (token) { pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: decodeURIComponent(token) }); }",
+              "pm.request.headers.upsert({ key: 'Referer', value: pm.collectionVariables.get('base_url') + '/admin' });"
+            ]
+          }
+        }
+      ],
+      "item": [
+        {
+          "name": "1. Ambil cookie CSRF",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sanctum/csrf-cookie",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sanctum",
+                "csrf-cookie"
+              ],
+              "query": []
+            },
+            "description": "204. Menyimpan cookie XSRF-TOKEN dan session di cookie jar Postman."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Login admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ],
+              "query": []
+            },
+            "description": "302 ke /admin jika benar. Jika salah, 302 kembali ke /login dengan pesan \"Email atau kata sandi salah.\". Gagal 5x dalam 1 menit: percobaan berikutnya 429 (TC-52). Matikan \"Automatically follow redirects\" untuk melihat 302.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "{{admin_email}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_password}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Daftar gedung admin",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/gedung?status=draft&q=contoh",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "gedung"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "draft"
+                },
+                {
+                  "key": "q",
+                  "value": "contoh"
+                }
+              ]
+            },
+            "description": "200. Termasuk draft. Param: q, status (draft/publish), kategori_id, page. meta berisi jumlah_publish dan jumlah_draft. Gedung draft punya alasan_belum_publish."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Daftar gedung admin - gagal validasi",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/gedung?status=arsip",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "gedung"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "arsip"
+                }
+              ]
+            },
+            "description": "422. Status harus draft atau publish."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tambah gedung",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/gedung",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "gedung"
+              ],
+              "query": []
+            },
+            "description": "201. Nomor WA disimpan 62xxx, Instagram tanpa @. Gedung baru disimpan draft (foto diunggah setelah gedung ada). id disimpan ke variabel gedung_id.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Gedung Contoh Postman\",\n  \"kategori_id\": 1,\n  \"kecamatan_id\": 1,\n  \"alamat\": \"Jl. Contoh No. 1, Bandung\",\n  \"latitude\": -6.9147,\n  \"longitude\": 107.6098,\n  \"kapasitas_min\": 100,\n  \"kapasitas_max\": 500,\n  \"harga_mulai\": 15000000,\n  \"satuan_harga\": \"sesi\",\n  \"durasi_sesi_jam\": 6,\n  \"durasi_minimal\": 1,\n  \"deskripsi\": \"Gedung fiktif untuk contoh Postman.\",\n  \"kontak_nama\": \"Pengelola Contoh\",\n  \"kontak_wa\": \"0812-3456-7890\",\n  \"kontak_telepon\": null,\n  \"url_booking\": null,\n  \"url_website\": \"https://contoh-postman.example.com\",\n  \"instagram\": \"@contohpostman\",\n  \"sumber_data\": null,\n  \"sumber_id\": null,\n  \"terakhir_diverifikasi\": null,\n  \"status\": \"draft\",\n  \"jenis_acara\": [\n    1\n  ],\n  \"fasilitas\": [\n    1,\n    2\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('gedung_id', pm.response.json().data.id);",
+                  "pm.test('WA dinormalisasi', () => pm.expect(pm.response.json().data.kontak_wa).to.eql('6281234567890'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tambah gedung - gagal validasi",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/gedung",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "gedung"
+              ],
+              "query": []
+            },
+            "description": "422. kapasitas_min > kapasitas_max (TC-56), URL javascript: (TC-58), nomor WA tidak valid.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Gedung Contoh Postman\",\n  \"kategori_id\": 1,\n  \"kecamatan_id\": 1,\n  \"alamat\": \"Jl. Contoh No. 1, Bandung\",\n  \"latitude\": -6.9147,\n  \"longitude\": 107.6098,\n  \"kapasitas_min\": 600,\n  \"kapasitas_max\": 500,\n  \"harga_mulai\": 15000000,\n  \"satuan_harga\": \"sesi\",\n  \"durasi_sesi_jam\": 6,\n  \"durasi_minimal\": 1,\n  \"deskripsi\": \"Gedung fiktif untuk contoh Postman.\",\n  \"kontak_nama\": \"Pengelola Contoh\",\n  \"kontak_wa\": \"abc\",\n  \"kontak_telepon\": null,\n  \"url_booking\": null,\n  \"url_website\": \"javascript:alert(1)\",\n  \"instagram\": \"@contohpostman\",\n  \"sumber_data\": null,\n  \"sumber_id\": null,\n  \"terakhir_diverifikasi\": null,\n  \"status\": \"draft\",\n  \"jenis_acara\": [\n    1\n  ],\n  \"fasilitas\": [\n    1,\n    2\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tambah gedung - publish tanpa foto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/gedung",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "gedung"
+              ],
+              "query": []
+            },
+            "description": "422 errors.status: \"Gedung belum bisa dipublikasikan. Belum ada foto...\" (BR-04, TC-57).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Gedung Contoh Postman\",\n  \"kategori_id\": 1,\n  \"kecamatan_id\": 1,\n  \"alamat\": \"Jl. Contoh No. 1, Bandung\",\n  \"latitude\": -6.9147,\n  \"longitude\": 107.6098,\n  \"kapasitas_min\": 100,\n  \"kapasitas_max\": 500,\n  \"harga_mulai\": 15000000,\n  \"satuan_harga\": \"sesi\",\n  \"durasi_sesi_jam\": 6,\n  \"durasi_minimal\": 1,\n  \"deskripsi\": \"Gedung fiktif untuk contoh Postman.\",\n  \"kontak_nama\": \"Pengelola Contoh\",\n  \"kontak_wa\": \"0812-3456-7890\",\n  \"kontak_telepon\": null,\n  \"url_booking\": null,\n  \"url_website\": \"https://contoh-postman.example.com\",\n  \"instagram\": \"@contohpostman\",\n  \"sumber_data\": null,\n  \"sumber_id\": null,\n  \"terakhir_diverifikasi\": null,\n  \"status\": \"publish\",\n  \"jenis_acara\": [\n    1\n  ],\n  \"fasilitas\": [\n    1,\n    2\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail gedung admin",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/gedung/{{gedung_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "gedung",
+                "{{gedung_id}}"
+              ],
+              "query": []
+            },
+            "description": "200. Data untuk form edit: semua kolom, gambar, id jenis_acara dan fasilitas."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Upload foto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/gedung/{{gedung_id}}/gambar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "gedung",
+                "{{gedung_id}}",
+                "gambar"
+              ],
+              "query": []
+            },
+            "description": "201. Pilih 1 s.d. 10 file JPG/PNG/WEBP maks 2 MB di field gambar[]. Foto pertama gedung menjadi cover. id foto pertama disimpan ke variabel gambar_id.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "gambar[]",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('gambar_id', pm.response.json().data.gambar[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Upload foto - bukan gambar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/gedung/{{gedung_id}}/gambar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "gedung",
+                "{{gedung_id}}",
+                "gambar"
+              ],
+              "query": []
+            },
+            "description": "422. Pilih file PDF atau teks di field gambar[]. Isi file diperiksa, bukan hanya ekstensinya.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "gambar[]",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah gedung (publish)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/gedung/{{gedung_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "gedung",
+                "{{gedung_id}}"
+              ],
+              "query": []
+            },
+            "description": "200 setelah foto diunggah. Gedung tampil di GET /api/v1/gedung.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Gedung Contoh Postman\",\n  \"kategori_id\": 1,\n  \"kecamatan_id\": 1,\n  \"alamat\": \"Jl. Contoh No. 1, Bandung\",\n  \"latitude\": -6.9147,\n  \"longitude\": 107.6098,\n  \"kapasitas_min\": 100,\n  \"kapasitas_max\": 500,\n  \"harga_mulai\": 15000000,\n  \"satuan_harga\": \"sesi\",\n  \"durasi_sesi_jam\": 6,\n  \"durasi_minimal\": 1,\n  \"deskripsi\": \"Gedung fiktif untuk contoh Postman.\",\n  \"kontak_nama\": \"Pengelola Contoh\",\n  \"kontak_wa\": \"0812-3456-7890\",\n  \"kontak_telepon\": null,\n  \"url_booking\": null,\n  \"url_website\": \"https://contoh-postman.example.com\",\n  \"instagram\": \"@contohpostman\",\n  \"sumber_data\": null,\n  \"sumber_id\": null,\n  \"terakhir_diverifikasi\": null,\n  \"status\": \"publish\",\n  \"jenis_acara\": [\n    1\n  ],\n  \"fasilitas\": [\n    1,\n    2\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tandai terverifikasi hari ini",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/gedung/{{gedung_id}}/verifikasi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "gedung",
+                "{{gedung_id}}",
+                "verifikasi"
+              ],
+              "query": []
+            },
+            "description": "200. terakhir_diverifikasi = hari ini (FR-26)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah foto (cover / urutan)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/gambar/{{gambar_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "gambar",
+                "{{gambar_id}}"
+              ],
+              "query": []
+            },
+            "description": "200. {\"is_cover\": true} menjadikan cover; {\"urutan\": 0} memindahkan ke posisi paling depan. Respons berisi daftar foto terbaru.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_cover\": true,\n  \"urutan\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah foto - gagal validasi",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/gambar/{{gambar_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "gambar",
+                "{{gambar_id}}"
+              ],
+              "query": []
+            },
+            "description": "422. Isi urutan atau is_cover. is_cover:false ditolak (pilih foto lain sebagai cover).",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tambah layanan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/gedung/{{gedung_id}}/layanan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "gedung",
+                "{{gedung_id}}",
+                "layanan"
+              ],
+              "query": []
+            },
+            "description": "201. Satuan: per_acara, per_jam, per_orang, per_unit. Respons berisi daftar layanan gedung. id layanan pertama disimpan ke variabel layanan_id.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Sound system\",\n  \"harga\": 2500000,\n  \"satuan\": \"per_acara\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('layanan_id', pm.response.json().data.layanan[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tambah layanan - per jam di gedung per hari",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/gedung/{{gedung_id}}/layanan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "gedung",
+                "{{gedung_id}}",
+                "layanan"
+              ],
+              "query": []
+            },
+            "description": "422 untuk gedung bersatuan hari/paket (BR-01, TC-60). Gedung contoh Postman bersatuan sesi, jadi request ini 201 kecuali satuan gedung diubah ke hari.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Operator\",\n  \"harga\": 150000,\n  \"satuan\": \"per_jam\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ubah layanan",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/layanan/{{layanan_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "layanan",
+                "{{layanan_id}}"
+              ],
+              "query": []
+            },
+            "description": "200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Sound system\",\n  \"harga\": 2750000,\n  \"satuan\": \"per_acara\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus layanan",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/layanan/{{layanan_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "layanan",
+                "{{layanan_id}}"
+              ],
+              "query": []
+            },
+            "description": "200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Master - daftar kategori",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/kategori",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "kategori"
+              ],
+              "query": []
+            },
+            "description": "200. Ganti kategori dengan jenis-acara atau fasilitas. Tiap item punya jumlah_gedung."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Master - tambah kategori",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/kategori",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "kategori"
+              ],
+              "query": []
+            },
+            "description": "201. Slug dibuat dari nama. id disimpan ke variabel master_id.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Rooftop Venue\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('master_id', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Master - nama ganda",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/kategori",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "kategori"
+              ],
+              "query": []
+            },
+            "description": "422 \"Kategori dengan nama ini sudah ada.\"",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Rooftop Venue\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Master - ubah kategori",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/kategori/{{master_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "kategori",
+                "{{master_id}}"
+              ],
+              "query": []
+            },
+            "description": "200. Slug ikut berganti.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Rooftop\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Master - hapus kategori",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/kategori/{{master_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "kategori",
+                "{{master_id}}"
+              ],
+              "query": []
+            },
+            "description": "200 jika tidak dipakai gedung. Jika masih dipakai (termasuk gedung terhapus): 422 (TC-64)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Statistik klik",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/statistik-klik?dari=2026-12-01&sampai=2026-12-31",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "statistik-klik"
+              ],
+              "query": [
+                {
+                  "key": "dari",
+                  "value": "2026-12-01"
+                },
+                {
+                  "key": "sampai",
+                  "value": "2026-12-31"
+                }
+              ]
+            },
+            "description": "200. Total, per_kanal, persen_dengan_estimasi, per_gedung (urut terbanyak), harian. Tanpa dari/sampai: 30 hari terakhir. Tambah gedung_id untuk satu gedung (FR-29, TC-69)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Ada per_kanal', () => pm.expect(pm.response.json().data.per_kanal).to.have.property('whatsapp'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Statistik klik - tanggal terbalik",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/statistik-klik?dari=2026-12-31&sampai=2026-12-01",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "statistik-klik"
+              ],
+              "query": [
+                {
+                  "key": "dari",
+                  "value": "2026-12-31"
+                },
+                {
+                  "key": "sampai",
+                  "value": "2026-12-01"
+                }
+              ]
+            },
+            "description": "422: Tanggal akhir tidak boleh sebelum tanggal awal. Rentang maksimal 366 hari."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unduh template CSV",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/import/template",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "import",
+                "template"
+              ],
+              "query": []
+            },
+            "description": "200 text/csv: header kolom + 1 contoh baris bernama fiktif (FR-28)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Import CSV",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/import",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "import"
+              ],
+              "query": []
+            },
+            "description": "200. Pilih file .csv (maks 2 MB, 1.000 baris) di field file. Respons: total_baris, dibuat, diperbarui, gagal, errors [{baris, nama, pesan}], peringatan. Gedung baru berstatus draft; upsert berdasarkan sumber_id (FR-27, TC-65 s.d. TC-67).",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Import CSV - bukan CSV",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/import",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "import"
+              ],
+              "query": []
+            },
+            "description": "422: File harus berformat CSV (.csv). Pilih file gambar/PDF di field file (TC-68).",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus foto",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/gambar/{{gambar_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "gambar",
+                "{{gambar_id}}"
+              ],
+              "query": []
+            },
+            "description": "200. Jika foto terakhir gedung publish dihapus, data.jadi_draft = true dan gedung kembali ke draft."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus gedung",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/gedung/{{gedung_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "gedung",
+                "{{gedung_id}}"
+              ],
+              "query": []
+            },
+            "description": "200. Soft delete, gedung hilang dari katalog dan panel admin."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "logout"
+              ],
+              "query": []
+            },
+            "description": "302 ke /login. Setelah ini endpoint admin kembali 401."
+          }
+        }
+      ]
+    }
+  ]
+}
