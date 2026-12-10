@@ -100,6 +100,36 @@ class KurasiGedungSeederTest extends TestCase
         $this->assertSame('2026-01-15', Gedung::where('sumber_id', 'osm:way/1')->first()->terakhir_diverifikasi->toDateString());
     }
 
+    public function test_durasi_minimal_mengikuti_aturan_satuan(): void
+    {
+        $service = app(GedungImportService::class);
+        $dasar = [
+            'kategori' => 'Gedung Serbaguna', 'kecamatan' => 'Andir', 'alamat' => 'Jl. Contoh',
+            'kapasitas_max' => '200', 'jenis_acara' => 'Rapat', 'kontak_wa' => '081200000001',
+        ];
+
+        $laporan = $service->import([
+            2 => $dasar + ['nama' => 'Aula Contoh Jam Empat', 'harga_mulai' => '500000', 'satuan_harga' => 'jam', 'durasi_minimal' => '4'],
+            3 => $dasar + ['nama' => 'Aula Contoh Jam Kosong', 'harga_mulai' => '500000', 'satuan_harga' => 'jam', 'durasi_minimal' => ''],
+            4 => $dasar + ['nama' => 'Aula Contoh Paket', 'harga_mulai' => '30000000', 'satuan_harga' => 'paket', 'durasi_minimal' => '5'],
+            5 => $dasar + ['nama' => 'Aula Contoh Tanpa Harga', 'durasi_minimal' => '3'],
+            6 => $dasar + ['nama' => 'Aula Contoh Kelamaan', 'harga_mulai' => '500000', 'satuan_harga' => 'hari', 'durasi_minimal' => '31'],
+        ]);
+
+        $durasi = Gedung::pluck('durasi_minimal', 'nama');
+        $this->assertSame(4, $durasi['Aula Contoh Jam Empat']);
+        $this->assertSame(1, $durasi['Aula Contoh Jam Kosong']);
+        $this->assertSame(1, $durasi['Aula Contoh Paket']);
+        $this->assertSame(1, $durasi['Aula Contoh Tanpa Harga']);
+
+        // Kosong pada satuan jam diberi peringatan, bukan digagalkan
+        $this->assertSame(['Aula Contoh Jam Kosong'], array_column($laporan['peringatan'], 'nama'));
+
+        // Di atas batas durasi estimasi BR-01 (30) ditolak
+        $this->assertSame(6, $laporan['gagal'][0]['baris']);
+        $this->assertContains('Durasi minimal harus antara 1 dan 30.', $laporan['gagal'][0]['pesan']);
+    }
+
     public function test_baris_salah_dilaporkan_dengan_pesan_bahasa_indonesia(): void
     {
         $service = app(GedungImportService::class);

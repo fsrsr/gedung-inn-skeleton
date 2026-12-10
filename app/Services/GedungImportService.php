@@ -73,11 +73,12 @@ class GedungImportService
      * @param  iterable<int, array<string, mixed>>  $baris  nomor baris => data
      * @param  array{folder_foto?:?string, verifikasi_default?:?string}  $opsi
      * @return array{dibuat:int, diperbarui:int, publish:int, draft:array<int, array{baris:int, nama:string, alasan:string}>,
+     *               peringatan:array<int, array{baris:int, nama:string, pesan:string}>,
      *               gagal:array<int, array{baris:int, nama:?string, pesan:array<int, string>}>}
      */
     public function import(iterable $baris, array $opsi = []): array
     {
-        $laporan = ['dibuat' => 0, 'diperbarui' => 0, 'publish' => 0, 'draft' => [], 'gagal' => []];
+        $laporan = ['dibuat' => 0, 'diperbarui' => 0, 'publish' => 0, 'draft' => [], 'peringatan' => [], 'gagal' => []];
 
         foreach ($baris as $nomor => $data) {
             try {
@@ -87,6 +88,14 @@ class GedungImportService
                     $laporan['publish']++;
                 } else {
                     $laporan['draft'][] = ['baris' => $nomor, 'nama' => $gedung->nama, 'alasan' => $alasanDraft];
+                }
+                // Gedung per jam hampir selalu punya minimal sewa; kosong kemungkinan lupa diisi.
+                if ($gedung->satuan_harga === 'jam' && blank($data['durasi_minimal'] ?? null)) {
+                    $laporan['peringatan'][] = [
+                        'baris' => $nomor,
+                        'nama' => $gedung->nama,
+                        'pesan' => 'durasi_minimal kosong, dianggap 1 jam. Cek apakah ada minimal sewa.',
+                    ];
                 }
             } catch (ValidationException $e) {
                 $laporan['gagal'][] = [
@@ -215,10 +224,16 @@ class GedungImportService
             $d['satuan_harga'] = strtolower($d['satuan_harga']);
         }
 
-        // Tanpa harga: satuan dan durasi sesi tidak relevan.
+        // Tanpa harga: satuan, durasi sesi, dan durasi minimal tidak relevan.
         if (! isset($d['harga_mulai'])) {
             $d['satuan_harga'] = null;
             $d['durasi_sesi_jam'] = null;
+            $d['durasi_minimal'] = null;
+        }
+
+        // BR-01: satuan paket selalu berdurasi 1.
+        if (($d['satuan_harga'] ?? null) === 'paket') {
+            $d['durasi_minimal'] = '1';
         }
 
         return $d;
@@ -390,7 +405,8 @@ class GedungImportService
             'harga_mulai' => ['nullable', 'integer', 'min:0', 'max:999999999999'],
             'satuan_harga' => ['nullable', 'required_with:harga_mulai', Rule::in(Gedung::SATUAN_HARGA)],
             'durasi_sesi_jam' => ['nullable', 'required_if:satuan_harga,sesi', 'integer', 'between:1,24'],
-            'durasi_minimal' => ['nullable', 'integer', 'min:1', 'max:1000'],
+            // Batas atas mengikuti batas durasi estimasi BR-01 (maks 30).
+            'durasi_minimal' => ['nullable', 'integer', 'between:1,30'],
             'deskripsi' => ['nullable', 'string', 'max:5000'],
             'kontak_nama' => ['nullable', 'string', 'max:100'],
             'kontak_wa' => ['nullable', 'regex:/^62\d{8,13}$/'],

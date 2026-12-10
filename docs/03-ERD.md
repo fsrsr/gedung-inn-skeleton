@@ -135,7 +135,7 @@ Catatan: di Mermaid kolom ENUM ditulis `varchar`; di migration pakai `enum()` se
 | harga_mulai | DECIMAL(12,0) | Ya | NULL = harga by request. Index |
 | satuan_harga | ENUM('jam','sesi','hari','paket') | Ya | Wajib jika harga_mulai terisi |
 | durasi_sesi_jam | TINYINT | Ya | Wajib jika satuan = sesi |
-| durasi_minimal | SMALLINT | Tidak | Minimal sewa dalam satuan harga (misal 4 jam). Default 1 |
+| durasi_minimal | SMALLINT | Tidak | Minimal sewa dalam satuan harga (misal 4 jam). Default 1, rentang 1 s.d. 30 (batas durasi BR-01). Satuan `paket` selalu 1 |
 | deskripsi | TEXT | Ya | |
 | kontak_nama | VARCHAR(100) | Ya | |
 | kontak_wa | VARCHAR(20) | Ya | Format 62xxx |

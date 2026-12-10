@@ -57,6 +57,9 @@ class KurasiGedungSeeder extends Seeder
         foreach ($laporan['draft'] as $d) {
             $this->command?->line("  [draft] baris {$d['baris']} {$d['nama']}: {$d['alasan']}");
         }
+        foreach ($laporan['peringatan'] as $p) {
+            $this->command?->warn("  [cek] baris {$p['baris']} {$p['nama']}: {$p['pesan']}");
+        }
         foreach ($laporan['gagal'] as $g) {
             $this->command?->error("  [gagal] baris {$g['baris']} " . ($g['nama'] ?? '(tanpa nama)') . ': ' . implode(' ', $g['pesan']));
         }

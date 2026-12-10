@@ -27,7 +27,8 @@ out center tags;
 
 FIELDS = [
     "nama", "kategori", "kecamatan", "alamat", "kapasitas_min", "kapasitas_max",
-    "harga_mulai", "satuan_harga", "durasi_sesi_jam", "kontak_nama", "kontak_wa",
+    "harga_mulai", "satuan_harga", "durasi_sesi_jam", "durasi_minimal", "kontak_nama",
+    "kontak_wa",
     "kontak_telepon", "url_booking", "url_website", "instagram", "jenis_acara",
     "fasilitas", "deskripsi", "sumber_data", "sumber_id", "latitude", "longitude",
     # kolom kerja kurasi
