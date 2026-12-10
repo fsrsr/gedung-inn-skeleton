@@ -25,6 +25,7 @@ class GedungIndexRequest extends FormRequest
             'kategori' => ['nullable', 'string', Rule::exists('kategori', 'slug')],
             'kecamatan' => ['nullable', 'integer', Rule::exists('kecamatan', 'id')],
             'jenis_acara' => ['nullable', 'string', Rule::exists('jenis_acara', 'slug')],
+            'satuan' => ['nullable', Rule::in(Gedung::SATUAN_HARGA)],
             'harga_min' => ['nullable', 'integer', 'min:0'],
             'harga_max' => ['nullable', 'integer', 'min:0'],
             'kapasitas' => ['nullable', 'integer', 'min:1'],
@@ -41,6 +42,15 @@ class GedungIndexRequest extends FormRequest
         $validator->after(function (Validator $v) {
             $min = $this->input('harga_min');
             $max = $this->input('harga_max');
+
+            // Harga hanya bisa dibandingkan dalam satuan yang sama (Rp/jam tidak setara Rp/paket).
+            if (blank($this->input('satuan'))) {
+                foreach (['harga_min', 'harga_max'] as $kolom) {
+                    if (filled($this->input($kolom)) && ! $v->errors()->has($kolom)) {
+                        $v->errors()->add($kolom, 'Pilih satuan harga terlebih dahulu.');
+                    }
+                }
+            }
 
             if (is_numeric($min) && is_numeric($max) && (int) $min > (int) $max && ! $v->errors()->has('harga_max')) {
                 $v->errors()->add('harga_max', 'Harga maksimal tidak boleh lebih kecil dari harga minimal.');
@@ -76,6 +86,7 @@ class GedungIndexRequest extends FormRequest
             'kategori' => 'kategori',
             'kecamatan' => 'kecamatan',
             'jenis_acara' => 'jenis acara',
+            'satuan' => 'satuan harga',
             'harga_min' => 'harga minimal',
             'harga_max' => 'harga maksimal',
             'kapasitas' => 'kapasitas',
@@ -90,7 +101,7 @@ class GedungIndexRequest extends FormRequest
     public function filter(): array
     {
         return $this->safe()->only([
-            'q', 'kategori', 'kecamatan', 'jenis_acara', 'harga_min', 'harga_max', 'kapasitas', 'fasilitas',
+            'q', 'kategori', 'kecamatan', 'jenis_acara', 'satuan', 'harga_min', 'harga_max', 'kapasitas', 'fasilitas',
         ]);
     }
 

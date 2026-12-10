@@ -50,7 +50,7 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/v1/gedung?q=contoh&kecamatan=1&kapasitas=300&harga_max=15000000&fasilitas[]=1&sort=harga_asc&per_page=12",
+              "raw": "{{base_url}}/api/v1/gedung?q=contoh&kecamatan=1&kapasitas=300&satuan=paket&harga_max=150000000&fasilitas[]=1&sort=harga_asc&per_page=12",
               "host": [
                 "{{base_url}}"
               ],
@@ -73,8 +73,12 @@
                   "value": "300"
                 },
                 {
+                  "key": "satuan",
+                  "value": "paket"
+                },
+                {
                   "key": "harga_max",
-                  "value": "15000000"
+                  "value": "150000000"
                 },
                 {
                   "key": "fasilitas[]",
@@ -90,7 +94,7 @@
                 }
               ]
             },
-            "description": "200. Filter kombinasi (TC-05). Ganti id kecamatan/fasilitas sesuai GET /master."
+            "description": "200. Filter kombinasi (TC-05). harga_min/harga_max wajib bersama satuan. Ganti id kecamatan/fasilitas sesuai GET /master."
           }
         },
         {
@@ -189,6 +193,36 @@
               ]
             },
             "description": "422 {success:false, message:'Data tidak valid', errors:{...}} (TC-08)."
+          }
+        },
+        {
+          "name": "Daftar gedung - harga tanpa satuan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/gedung?harga_max=5000000",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gedung"
+              ],
+              "query": [
+                {
+                  "key": "harga_max",
+                  "value": "5000000"
+                }
+              ]
+            },
+            "description": "422. errors.harga_max: 'Pilih satuan harga terlebih dahulu.'"
           }
         }
       ]

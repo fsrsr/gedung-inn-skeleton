@@ -11,13 +11,14 @@
 (function ($) {
     'use strict';
 
-    var URUTAN_KUNCI = ['q', 'kategori', 'kecamatan', 'jenis_acara', 'harga_min', 'harga_max',
+    var URUTAN_KUNCI = ['q', 'kategori', 'kecamatan', 'jenis_acara', 'satuan', 'harga_min', 'harga_max',
         'kapasitas', 'fasilitas', 'sort', 'page'];
     var KUNCI_TEKS = ['q', 'kategori', 'jenis_acara'];
     var KUNCI_ANGKA = ['kecamatan', 'harga_min', 'harga_max', 'kapasitas', 'page'];
     var SORT = ['terbaru', 'harga_asc', 'harga_desc', 'kapasitas_desc'];
     var SORT_DEFAULT = 'terbaru';
     var SATUAN = { jam: '/jam', sesi: '/sesi', hari: '/hari', paket: '/paket' };
+    var JUDUL_HARGA = { jam: 'Harga per jam (Rp)', sesi: 'Harga per sesi (Rp)', hari: 'Harga per hari (Rp)', paket: 'Harga paket (Rp)' };
     var JUMLAH_SKELETON = 6;
 
     var $form, $daftar, $kosong, $gagal, $paginasi, $ringkasan, tplKartu, urlApi, urlMaster;
@@ -85,6 +86,13 @@
         if (SORT.indexOf(mentah.sort) > -1) {
             s.sort = mentah.sort;
         }
+        // Harga hanya dibandingkan dalam satuan yang sama: tanpa satuan, filter harga dibuang.
+        if (Object.prototype.hasOwnProperty.call(SATUAN, mentah.satuan)) {
+            s.satuan = mentah.satuan;
+        } else {
+            delete s.harga_min;
+            delete s.harga_max;
+        }
         return s;
     }
 
@@ -106,6 +114,7 @@
             kategori: $('#f-kategori').val(),
             kecamatan: $('#f-kecamatan').val(),
             jenis_acara: $('#f-jenis-acara').val(),
+            satuan: $('#f-satuan input:checked').val(),
             harga_min: $('#f-harga-min').val(),
             harga_max: $('#f-harga-max').val(),
             kapasitas: $('#f-kapasitas').val(),
@@ -120,6 +129,15 @@
         $('#f-kategori').val(s.kategori || '');
         $('#f-kecamatan').val(s.kecamatan || '');
         $('#f-jenis-acara').val(s.jenis_acara || '');
+        $('#f-satuan input').each(function () {
+            this.checked = this.value === (s.satuan || '');
+        });
+        $('#f-harga').prop('disabled', !s.satuan);
+        $('#f-harga-judul').text(s.satuan ? JUDUL_HARGA[s.satuan] : 'Harga (Rp)');
+        $('#f-harga-bantuan').text(s.satuan
+            ? 'Gedung tanpa harga tidak ikut tampil saat filter harga diisi.'
+            : 'Pilih satuan harga dulu untuk memfilter harga.');
+        $('#catatan-sort').toggleClass('d-none', !(/^harga_/.test(s.sort || '') && !s.satuan));
         $('#f-harga-min').val(s.harga_min || '');
         $('#f-harga-max').val(s.harga_max || '');
         $('#f-kapasitas').val(s.kapasitas || '');
@@ -128,7 +146,7 @@
             this.checked = (s.fasilitas || []).indexOf(this.value) > -1;
         });
 
-        var aktif = ['q', 'kategori', 'kecamatan', 'jenis_acara', 'harga_min', 'harga_max', 'kapasitas']
+        var aktif = ['q', 'kategori', 'kecamatan', 'jenis_acara', 'satuan', 'harga_min', 'harga_max', 'kapasitas']
             .filter(function (k) { return s[k]; }).length + (s.fasilitas || []).length;
         $('#jumlah-filter-aktif').text(aktif).toggleClass('d-none', aktif === 0);
     }
@@ -408,7 +426,7 @@
             e.preventDefault();
             terapkan();
         });
-        $form.on('change', 'select, input[type="checkbox"], input[type="number"]', terapkan);
+        $form.on('change', 'select, input[type="checkbox"], input[type="radio"], input[type="number"]', terapkan);
         $('#f-sort').on('change', terapkan);
         $('#f-q').on('input', debounce(terapkan, 400));
         $form.on('input', 'input[type="number"]', debounce(terapkan, 700));

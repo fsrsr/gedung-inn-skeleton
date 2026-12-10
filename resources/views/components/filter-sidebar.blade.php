@@ -43,8 +43,20 @@
                     </select>
                 </div>
 
+                {{-- Harga hanya bisa dibandingkan dalam satuan yang sama, jadi satuan dipilih dulu. --}}
                 <fieldset class="mb-3">
-                    <legend class="form-label fw-semibold small mb-2">Harga mulai (Rp)</legend>
+                    <legend class="form-label fw-semibold small mb-2">Satuan harga</legend>
+                    <div class="d-flex flex-wrap gap-1" id="f-satuan">
+                        @foreach (['' => 'Semua', 'jam' => 'Per jam', 'sesi' => 'Per sesi', 'hari' => 'Per hari', 'paket' => 'Paket'] as $nilai => $label)
+                            <input type="radio" class="btn-check" name="satuan" id="f-satuan-{{ $nilai ?: 'semua' }}"
+                                   value="{{ $nilai }}" autocomplete="off" @checked($nilai === '')>
+                            <label class="btn btn-sm btn-outline-primary rounded-pill" for="f-satuan-{{ $nilai ?: 'semua' }}">{{ $label }}</label>
+                        @endforeach
+                    </div>
+                </fieldset>
+
+                <fieldset class="mb-3" id="f-harga" disabled aria-describedby="f-harga-bantuan">
+                    <legend class="form-label fw-semibold small mb-2" id="f-harga-judul">Harga (Rp)</legend>
                     <div class="row g-2 align-items-center">
                         <div class="col">
                             <label for="f-harga-min" class="visually-hidden">Harga minimal</label>
@@ -58,7 +70,7 @@
                                    min="0" step="1" inputmode="numeric" placeholder="Maks">
                         </div>
                     </div>
-                    <div class="form-text">Gedung tanpa harga tidak ikut tampil saat filter harga diisi.</div>
+                    <div class="form-text" id="f-harga-bantuan">Pilih satuan harga dulu untuk memfilter harga.</div>
                 </fieldset>
 
                 <div class="mb-3">

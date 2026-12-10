@@ -148,7 +148,7 @@ class Gedung extends Model
      * Filter katalog (FR-02, FR-03). Input diasumsikan sudah divalidasi
      * (GedungIndexRequest). Kunci yang kosong diabaikan.
      *
-     * @param  array{q?:string,kategori?:string,kecamatan?:int,jenis_acara?:string,harga_min?:int,
+     * @param  array{q?:string,kategori?:string,kecamatan?:int,jenis_acara?:string,satuan?:string,harga_min?:int,
      *               harga_max?:int,kapasitas?:int,fasilitas?:array<int>}  $f
      */
     public function scopeFilter(Builder $query, array $f): Builder
@@ -165,7 +165,9 @@ class Gedung extends Model
             ->when(filled($f['jenis_acara'] ?? null), fn (Builder $q) => $q->whereHas(
                 'jenisAcara', fn (Builder $j) => $j->where('slug', $f['jenis_acara'])
             ))
+            ->when(filled($f['satuan'] ?? null), fn (Builder $q) => $q->where('satuan_harga', $f['satuan']))
             // Gedung "by request" (harga NULL) tidak ikut kalau filter harga diisi.
+            // Filter harga selalu bersama satuan (divalidasi di GedungIndexRequest).
             ->when(filled($f['harga_min'] ?? null), fn (Builder $q) => $q->whereNotNull('harga_mulai')
                 ->where('harga_mulai', '>=', (int) $f['harga_min']))
             ->when(filled($f['harga_max'] ?? null), fn (Builder $q) => $q->whereNotNull('harga_mulai')
@@ -179,12 +181,19 @@ class Gedung extends Model
             });
     }
 
-    /** Urutan katalog. Saat sort harga, gedung "by request" selalu paling akhir. */
+    /**
+     * Urutan katalog. Saat sort harga:
+     * - gedung "by request" selalu paling akhir;
+     * - harga dikelompokkan per satuan (jam, sesi, hari, paket) supaya Rp/jam tidak
+     *   dibandingkan langsung dengan Rp/paket. Jika filter satuan aktif, hanya ada satu kelompok.
+     */
     public function scopeUrutkan(Builder $query, ?string $sort): Builder
     {
+        $kelompokSatuan = "CASE satuan_harga WHEN 'jam' THEN 1 WHEN 'sesi' THEN 2 WHEN 'hari' THEN 3 WHEN 'paket' THEN 4 ELSE 5 END";
+
         match ($sort) {
-            'harga_asc' => $query->orderByRaw('harga_mulai IS NULL')->orderBy('harga_mulai'),
-            'harga_desc' => $query->orderByRaw('harga_mulai IS NULL')->orderByDesc('harga_mulai'),
+            'harga_asc' => $query->orderByRaw($kelompokSatuan)->orderBy('harga_mulai'),
+            'harga_desc' => $query->orderByRaw($kelompokSatuan)->orderByDesc('harga_mulai'),
             'kapasitas_desc' => $query->orderByDesc('kapasitas_max'),
             default => $query->orderByDesc('created_at'),
         };

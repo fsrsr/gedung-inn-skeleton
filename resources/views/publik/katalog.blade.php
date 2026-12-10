@@ -34,6 +34,10 @@
                     </div>
                 </div>
 
+                <p class="small text-body-secondary d-none" id="catatan-sort">
+                    Harga diurutkan per satuan (jam, sesi, hari, lalu paket). Pilih satuan harga di filter untuk perbandingan yang setara.
+                </p>
+
                 <div id="daftar-gedung" class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3" aria-busy="true"
                      data-api="{{ url('/api/v1/gedung') }}" data-master="{{ url('/api/v1/master') }}"></div>
 

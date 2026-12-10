@@ -40,13 +40,18 @@ Kode status: 200, 201, 204, 401, 403, 404, 419, 422, 429, 500.
 | kategori | slug | `kategori=convention-hall` |
 | kecamatan | id | `kecamatan=5` |
 | jenis_acara | slug | `jenis_acara=pernikahan` |
-| harga_min, harga_max | int | `harga_max=15000000` |
+| satuan | enum | `jam`, `sesi`, `hari`, `paket` |
+| harga_min, harga_max | int, **wajib bersama `satuan`** | `satuan=paket&harga_max=15000000` |
 | kapasitas | int (minimal) | `kapasitas=300` |
 | fasilitas[] | id, bisa banyak (AND) | `fasilitas[]=1&fasilitas[]=4` |
 | sort | enum | `harga_asc`, `harga_desc`, `kapasitas_desc`, `terbaru` |
 | page, per_page | int | per_page maks 24 |
 
-Gedung dengan `harga_mulai` NULL tetap muncul kecuali filter harga diisi; saat sort harga, diletakkan paling akhir.
+Gedung dengan `harga_mulai` NULL tetap muncul kecuali filter `satuan` atau harga diisi; saat sort harga, diletakkan paling akhir.
+
+Harga hanya dibandingkan dalam satuan yang sama (Rp/jam tidak setara Rp/paket):
+- `harga_min`/`harga_max` tanpa `satuan` ditolak 422 dengan pesan "Pilih satuan harga terlebih dahulu."
+- Sort `harga_asc`/`harga_desc` tanpa filter `satuan` mengelompokkan hasil per satuan (jam, sesi, hari, paket), lalu harga di dalam tiap kelompok.
 
 ### GET /gedung/{slug}, potongan respons kanal kontak
 ```json

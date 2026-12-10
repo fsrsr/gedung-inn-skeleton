@@ -157,7 +157,7 @@ class GedungIndexTest extends TestCase
         $ac = Fasilitas::where('nama', 'AC')->value('id');
 
         $this->assertSame($this->id($cocok), $this->idHasil([
-            'kecamatan' => $coblong, 'harga_max' => 15_000_000, 'fasilitas' => [$ac],
+            'kecamatan' => $coblong, 'satuan' => 'paket', 'harga_max' => 15_000_000, 'fasilitas' => [$ac],
         ]));
     }
 
@@ -188,9 +188,45 @@ class GedungIndexTest extends TestCase
         $byRequest = Gedung::factory()->publish()->byRequest()->create();
 
         $this->assertSame($this->id($murah, $mahal, $byRequest), $this->idHasil());
-        $this->assertSame($this->id($murah), $this->idHasil(['harga_max' => 5_000_000]));
-        $this->assertSame($this->id($mahal), $this->idHasil(['harga_min' => 5_000_000]));
-        $this->assertSame($this->id($murah, $mahal), $this->idHasil(['harga_min' => 0]));
+        $this->assertSame($this->id($murah), $this->idHasil(['satuan' => 'hari', 'harga_max' => 5_000_000]));
+        $this->assertSame($this->id($mahal), $this->idHasil(['satuan' => 'hari', 'harga_min' => 5_000_000]));
+        $this->assertSame($this->id($murah, $mahal), $this->idHasil(['satuan' => 'hari', 'harga_min' => 0]));
+    }
+
+    public function test_filter_satuan_hanya_menampilkan_satuan_itu(): void
+    {
+        $jam = $this->gedung(['harga_mulai' => 500_000, 'satuan_harga' => 'jam', 'durasi_minimal' => 2]);
+        $this->gedung(['harga_mulai' => 4_000_000, 'satuan_harga' => 'sesi', 'durasi_sesi_jam' => 6, 'durasi_minimal' => 1]);
+        Gedung::factory()->publish()->byRequest()->create();
+
+        $this->assertSame($this->id($jam), $this->idHasil(['satuan' => 'jam']));
+    }
+
+    public function test_harga_tanpa_satuan_ditolak_karena_satuan_berbeda_tidak_setara(): void
+    {
+        $this->getJson(self::URL . '?harga_max=5000000')
+            ->assertStatus(422)
+            ->assertJsonPath('errors.harga_max.0', 'Pilih satuan harga terlebih dahulu.');
+
+        $this->getJson(self::URL . '?harga_min=1000&harga_max=5000000')
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['harga_min', 'harga_max']);
+    }
+
+    public function test_sort_harga_tanpa_satuan_dikelompokkan_per_satuan(): void
+    {
+        $paketMurah = $this->gedung(['harga_mulai' => 20_000_000, 'satuan_harga' => 'paket', 'durasi_minimal' => 1]);
+        $hari = $this->gedung(['harga_mulai' => 3_000_000, 'satuan_harga' => 'hari', 'durasi_minimal' => 1]);
+        $jamMahal = $this->gedung(['harga_mulai' => 2_000_000, 'satuan_harga' => 'jam', 'durasi_minimal' => 1]);
+        $jamMurah = $this->gedung(['harga_mulai' => 500_000, 'satuan_harga' => 'jam', 'durasi_minimal' => 1]);
+        $sesi = $this->gedung(['harga_mulai' => 1_000_000, 'satuan_harga' => 'sesi', 'durasi_sesi_jam' => 4, 'durasi_minimal' => 1]);
+        $byRequest = Gedung::factory()->publish()->byRequest()->create();
+
+        $asc = collect($this->getJson(self::URL . '?sort=harga_asc')->json('data'))->pluck('id')->all();
+        $desc = collect($this->getJson(self::URL . '?sort=harga_desc')->json('data'))->pluck('id')->all();
+
+        $this->assertSame([$jamMurah->id, $jamMahal->id, $sesi->id, $hari->id, $paketMurah->id, $byRequest->id], $asc);
+        $this->assertSame([$jamMahal->id, $jamMurah->id, $sesi->id, $hari->id, $paketMurah->id, $byRequest->id], $desc);
     }
 
     public function test_tc06_hasil_kosong(): void
@@ -253,7 +289,8 @@ class GedungIndexTest extends TestCase
         $this->getJson(self::URL . '?kecamatan=99999')->assertStatus(422)->assertJsonValidationErrors('kecamatan');
         $this->getJson(self::URL . '?fasilitas[]=99999')->assertStatus(422)->assertJsonValidationErrors('fasilitas.0');
         $this->getJson(self::URL . '?kapasitas=0')->assertStatus(422)->assertJsonValidationErrors('kapasitas');
-        $this->getJson(self::URL . '?harga_min=5000&harga_max=1000')
+        $this->getJson(self::URL . '?satuan=minggu')->assertStatus(422)->assertJsonValidationErrors('satuan');
+        $this->getJson(self::URL . '?satuan=jam&harga_min=5000&harga_max=1000')
             ->assertStatus(422)
             ->assertJsonPath('errors.harga_max.0', 'Harga maksimal tidak boleh lebih kecil dari harga minimal.');
     }
