@@ -75,7 +75,6 @@
                 Bandingkan<span class="d-none d-sm-inline"> sekarang</span> <span aria-hidden="true">&rarr;</span>
             </a>
         </div>
-        <p class="container small text-body-secondary mb-0 mt-1 d-none" id="bar-bandingkan-saran">Pilih minimal 2 gedung untuk dibandingkan.</p>
     </aside>
 
     <script src="{{ asset('js/app.js') }}" defer></script>

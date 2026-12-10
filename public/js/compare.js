@@ -123,7 +123,10 @@
         $('body').toggleClass('ada-bar-bandingkan', tampil);
 
         if ($bar.length) {
-            $('#bar-bandingkan-jumlah').text(daftar.length + ' dari ' + MAKS + ' gedung dipilih');
+            // Saran "pilih 1 lagi" digabung ke teks jumlah supaya bar tetap satu baris di HP.
+            $('#bar-bandingkan-jumlah').text(daftar.length < 2
+                ? '1 gedung dipilih, pilih 1 lagi'
+                : daftar.length + ' dari ' + MAKS + ' gedung dipilih');
             var $slot = $('#bar-bandingkan-slot').empty();
             for (var i = 0; i < MAKS; i++) {
                 var g = daftar[i];
@@ -148,7 +151,6 @@
                 .toggleClass('disabled', !cukup)
                 .attr('aria-disabled', cukup ? 'false' : 'true')
                 .attr('tabindex', cukup ? null : '-1');
-            $('#bar-bandingkan-saran').toggleClass('d-none', cukup);
         }
 
         segarkanTombol();

@@ -36,12 +36,13 @@
                     <span class="small text-body-secondary" data-isi="satuan"></span>
                 </p>
 
-                <div class="mt-auto d-flex gap-2">
-                    <a class="btn btn-outline-primary flex-fill" data-isi="link-detail" href="#">
+                {{-- Teks tombol tidak boleh patah; jika kartu sempit, tombol turun ke baris baru (lebar penuh) --}}
+                <div class="mt-auto d-flex flex-wrap gap-2 aksi-kartu-gi">
+                    <a class="btn btn-outline-primary flex-fill text-nowrap" data-isi="link-detail" href="#">
                         Lihat Detail <span aria-hidden="true">&rarr;</span>
                     </a>
                     {{-- Diatur compare.js (FR-07): teks & aria-pressed berubah saat gedung ada di daftar bandingkan --}}
-                    <button type="button" class="btn btn-bandingkan-muda js-bandingkan" data-isi="bandingkan" aria-pressed="false">
+                    <button type="button" class="btn btn-bandingkan-muda flex-fill text-nowrap js-bandingkan" data-isi="bandingkan" aria-pressed="false">
                         + Bandingkan
                     </button>
                 </div>

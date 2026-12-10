@@ -198,8 +198,18 @@
             });
         $('#btn-hapus-master-ya').on('click', hapus);
 
-        // Tab dari hash URL (#fasilitas, #jenis-acara) supaya bisa langsung dibuka.
-        var $awal = $('#master [data-jenis="' + window.location.hash.replace('#', '') + '"]');
-        pilihTab($awal.length ? $awal : $('#tab-kategori'));
+        // Tab dari hash URL (#fasilitas, #jenis-acara) supaya bisa langsung dibuka,
+        // termasuk saat hash berubah tanpa reload (link/back browser).
+        function tabDariHash() {
+            var $tab = $('#master [data-jenis="' + window.location.hash.replace('#', '') + '"]');
+            return $tab.length ? $tab : $('#tab-kategori');
+        }
+        window.addEventListener('hashchange', function () {
+            var $tab = tabDariHash();
+            if (!$tab.hasClass('active')) {
+                pilihTab($tab);
+            }
+        });
+        pilihTab(tabDariHash());
     });
 })(window.jQuery);

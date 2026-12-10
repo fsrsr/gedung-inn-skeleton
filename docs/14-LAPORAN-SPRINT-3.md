@@ -6,7 +6,7 @@
 | Branch | `feat/bandingkan-estimasi` (dari `feat/detail-admin`) |
 | Goal | Fitur pembeda utama jalan: bandingkan 3 gedung, estimasi biaya, WA berisi estimasi |
 | Status | **Selesai** untuk semua task kode. S3-8 (kurasi data) adalah pekerjaan tim |
-| Test | 180 lulus (sebelum sprint: 132) |
+| Test | 181 lulus (sebelum sprint: 132), stabil 3x berturut-turut setelah evaluasi |
 
 ## 1. Status task
 
@@ -112,3 +112,19 @@ Dari `06-SPRINT-PLAN.md`: langkah 1 (filter), 2 (detail + sumber + verifikasi), 
 - **Daftar bandingkan per browser** (localStorage). Tidak ikut pindah perangkat; ini sesuai FR-07.
 - **Slug master berubah saat nama diubah**: link katalog yang sudah dibagikan dengan slug lama akan kehilangan filter itu (dengan toast peringatan).
 - **Laravel 10** tetap dikunci. Tidak ada paket baru.
+
+## 9. Evaluasi setelah sprint
+
+Dilakukan setelah commit utama Sprint 3: cek ulang tampilan yang belum diuji dan peninjauan kode.
+
+| # | Temuan | Dampak | Status |
+|---|---|---|---|
+| 1 | Tombol "Lihat Detail" dan "+ Bandingkan" di kartu katalog patah 2 baris pada grid 3 kolom (1366 px) | Tampilan kartu berantakan di layar laptop | **Diperbaiki**: teks tombol tidak patah; jika kartu sempit tombol turun ke baris baru. Dicek di 360, 768, 1366 px |
+| 2 | Floating bar menambah baris saran saat baru 1 gedung dipilih | Bar lebih tinggi di HP, teks tertutup tepi layar | **Diperbaiki**: saran digabung ke teks jumlah ("1 gedung dipilih, pilih 1 lagi") |
+| 3 | Login ulang di browser yang session-nya masih menyimpan data admin lain (akun dihapus atau password diganti lewat `ADMIN_PASSWORD` + seeder, tanpa logout) membuat request API admin pertama 401 dan admin terlempar ke halaman login | Admin harus login dua kali. Bug sejak Sprint 2 | **Diperbaiki** di `AuthController::login()`: hash password lama di session dibuang. Direproduksi dan diverifikasi dengan curl ke server lokal (sebelum: 401, sesudah: 200). Test regresi `test_login_membuang_hash_password_user_sebelumnya_di_session` (gagal tanpa perbaikan, lulus dengan perbaikan) |
+| 4 | Tab master data tidak berpindah saat hanya hash URL yang berubah (`#jenis-acara`, tombol back) | Link langsung ke tab tidak jalan jika halaman sudah terbuka | **Diperbaiki**: listener `hashchange` |
+| 5 | `DemoGedungSeederTest::jalankan_ulang...` gagal di suite penuh setelah jumlah test bertambah, lulus jika dijalankan sendiri | Test flaky; bisa membuat anggota tim mengira ada bug | **Diperbaiki** di `DemoGedungSeeder`. Penyebab (dibuktikan dengan instrumentasi): garbage collector PHP berjalan di tengah seeding pada titik yang bergantung pada riwayat memori proses, dan destructor yang dipanggil ikut memakai PRNG global sehingga urutan angka acak bergeser. Seeder kini mematikan GC selama seeding dan memakai instance Faker sendiri. Hasil seeder diverifikasi **identik** dengan data demo yang sudah ada di database dev (tidak ada data tim yang berubah) |
+
+Hal yang dicek dan tidak bermasalah: widget estimasi gedung paket di 360 px, gedung "by request" tanpa widget (TC-12), halaman master di 360 px, tidak ada em dash di teks UI.
+
+Catatan untuk tim: test yang hanya gagal di suite penuh hampir selalu berarti ada state yang terbawa antar test. Jalankan `php artisan test` (bukan hanya `--filter`) sebelum commit.
