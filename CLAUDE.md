@@ -3,10 +3,11 @@
 ## Lingkungan
 | Komponen | Versi |
 |---|---|
-| PHP | 8.1.25 (XAMPP, Windows) |
+| PHP | Minimal **8.2.12** (versi Rendra dan Ja'far). Faishal memakai 8.3.37. XAMPP, Windows |
+| Ekstensi PHP wajib | `zip`, `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `curl`. Di XAMPP baru, `;extension=zip` di `php.ini` harus diaktifkan (hapus `;`) |
 | Composer | 2.11.2 |
 | Node.js | 24.12.0 |
-| MySQL / MariaDB (XAMPP) | MariaDB 10.4.x (perkiraan bawaan XAMPP PHP 8.1.25; kalau error terkait versi DB, cek di phpMyAdmin) |
+| MySQL / MariaDB (XAMPP) | MariaDB 10.11.x (XAMPP terbaru). Pastikan tidak ada MySQL lain (misalnya layanan MySQL 8) yang memakai port 3306 |
 | OS | Windows (PowerShell) |
 
 ## Konfigurasi `.env` lokal
@@ -27,12 +28,13 @@ ADMIN_PASSWORD=
 ```
 - Database `gedung_inn` dibuat manual di phpMyAdmin (collation `utf8mb4_unicode_ci`) sebelum `migrate`.
 - `ADMIN_PASSWORD` diisi sendiri oleh tim di `.env`, jangan ditulis di kode, seeder, README, atau `.env.example`. Seeder gagal dengan pesan jelas kalau `ADMIN_PASSWORD` kosong.
-- MariaDB 10.4: kolom `json()` di migration tetap boleh dipakai (Laravel 10 mendukung).
+- Test memakai database terpisah `gedung_inn_test` (diatur di `phpunit.xml`), dibuat juga di phpMyAdmin.
+- Kolom `json()` di migration boleh dipakai (MariaDB 10.11 mendukung).
 
-## Versi framework: Laravel 10 (dikunci)
-- PHP 8.1 hanya didukung sampai **Laravel 10**. Install dengan `composer create-project laravel/laravel:^10.0`. Jangan pakai Laravel 11/12/13.
-- Tambahkan di `composer.json`: `"config": { "platform": { "php": "8.1.25" } }` supaya semua anggota tim mendapat versi paket yang sama walau PHP lokalnya berbeda.
-- Proyek ini hanya dijalankan lokal untuk tugas besar. Laravel 10 dan PHP 8.1 sudah tidak menerima update keamanan, jadi **jangan di-deploy publik** sebelum di-upgrade.
+## Versi framework: Laravel 10 (dikunci sampai proyek jadi)
+- Tim memutuskan **tetap Laravel 10** supaya jadwal terkejar. Upgrade ke Laravel 12 (butuh PHP 8.2+) baru dipertimbangkan setelah aplikasi selesai. Jangan upgrade framework tanpa diminta.
+- `composer.json` mengunci `"config": { "platform": { "php": "8.2.12" } }` (PHP terendah di tim) supaya semua anggota mendapat versi paket yang sama.
+- Laravel 10 sudah tidak menerima update keamanan. Beberapa advisory diabaikan per ID di `config.policy.advisories.ignore-id`, dan advisory yang muncul setelahnya membuat `composer update` diblokir. `composer install` dari `composer.lock` tetap jalan. Jadi **jangan `composer update`/`composer require`** tanpa diskusi, dan **jangan di-deploy publik** sebelum di-upgrade.
 - Perintah shell untuk Windows PowerShell (misalnya `copy`, bukan `cp`).
 
 ### Perbedaan Laravel 10 dari docs/ (docs ditulis dengan asumsi Laravel 11+)
@@ -82,9 +84,9 @@ Folder ini sudah berisi `docs/`, `scripts/`, `CLAUDE.md`, sehingga `composer cre
 - Data gedung dummy (factory/seeder demo): **nama fiktif**, misalnya "Gedung Contoh Melati", "Aula Contoh Harmoni". Bukan nama gedung asli.
 
 ## Acuan visual dari prototype
-- Kalau `docs/prototype/` masih kosong, pakai deskripsi di bawah dan `docs/10-GAP-PROTOTYPE.md`. Sprint 0 tidak butuh prototype.
+- Screenshot prototype ada di `docs/prototype/screens/` (daftar halaman di `docs/prototype/README.md`). Halaman yang belum ada screenshot-nya (detail, estimasi, form gedung): pakai deskripsi di bawah dan `docs/10-GAP-PROTOTYPE.md`.
 - Gaya hangat dan elegan: latar krem terang, hijau tua sebagai warna utama, kuning amber untuk aksi "Bandingkan", kartu putih rounded dengan bayangan tipis.
-- Warna perkiraan (ambil nilai pasti dari `docs/prototype/` kalau ada): hijau tua `#1F4D3A`, krem `#F4F2EC`, amber `#E9B04A`, teks `#1A1A1A`.
+- Warna pasti dari screenshot prototype: hijau tua `#1F4D3A`, latar `#F7F6F2`, amber `#E8B04B`, teks `#1A1A1A`. Palet lengkap (hijau muda, amber muda, sorotan, teks redup) ada di `docs/prototype/README.md` dan `resources/scss/app.scss`.
 - Simpan sebagai CSS variable dan override variabel Bootstrap; jangan hardcode warna di Blade.
 - Komponen: hero + search, sidebar filter, card gedung, floating bar bandingkan, tabel bandingkan dengan sorotan nilai terbaik, galeri 1 besar + 3 kecil, kartu estimasi sticky di kanan, login dua kolom.
 
