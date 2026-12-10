@@ -38,6 +38,23 @@ class KanalKontakService
     }
 
     /**
+     * Kanal yang terisi di gedung, tanpa urutan prioritas. Dipakai validasi POST /klik:
+     * klik pada kanal yang tidak dimiliki gedung tidak dicatat.
+     *
+     * @return array<int, string>
+     */
+    public function tersedia(Gedung $gedung): array
+    {
+        return array_keys(array_filter([
+            'booking' => filled($gedung->url_booking),
+            'website' => filled($gedung->url_website),
+            'whatsapp' => filled($gedung->kontak_wa),
+            'telepon' => filled($gedung->kontak_telepon),
+            'instagram' => filled($gedung->instagram),
+        ]));
+    }
+
+    /**
      * @param  string|null  $waUrl  link WA pengganti (mis. berisi estimasi, Sprint 3)
      * @return array{utama: ?array{kanal:string,label:string,url:string}, sekunder: array<int, array{kanal:string,label:string,url:string}>}
      */

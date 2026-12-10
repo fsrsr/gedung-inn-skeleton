@@ -823,3 +823,56 @@ body.ada-bar-bandingkan {
 .card .list-group-flush .list-group-item {
     background-color: transparent;
 }
+// Kartu angka ringkas (statistik kontak, hasil import)
+.stat-gi {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    padding: 1rem 1.25rem;
+
+    &.stat-gi-kecil {
+        padding: .625rem .5rem;
+        border-radius: $border-radius;
+        background-color: var(--gi-krem);
+    }
+}
+
+.stat-gi-label {
+    font-size: $font-size-sm;
+    color: var(--gi-teks-redup);
+}
+
+.stat-gi-angka {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--gi-hijau);
+    font-variant-numeric: tabular-nums;
+
+    .stat-gi-kecil & {
+        font-size: 1.375rem;
+    }
+}
+
+.stat-gi-angka-teks {
+    font-size: 1.25rem;
+}
+
+// Batang rincian kanal di halaman statistik
+.batang-gi {
+    height: .5rem;
+    background-color: var(--gi-hijau-muda);
+
+    .progress-bar {
+        background-color: var(--gi-hijau);
+    }
+}
+
+// Kolom nama gedung di tabel statistik tidak boleh terjepit kolom angka
+.kolom-nama-gi {
+    min-width: 11rem;
+
+    @include media-breakpoint-up(lg) {
+        min-width: 16rem;
+    }
+}

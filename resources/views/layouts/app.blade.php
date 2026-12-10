@@ -79,6 +79,7 @@
 
     <script src="{{ asset('js/app.js') }}" defer></script>
     <script src="{{ asset('js/compare.js') }}" defer></script>
+    <script src="{{ asset('js/kontak.js') }}" defer></script>
     @stack('scripts')
 </body>
 </html>
