@@ -10,6 +10,7 @@ use App\Models\Kategori;
 use App\Models\Kecamatan;
 use App\Models\LayananTambahan;
 use Database\Factories\LayananTambahanFactory;
+use Faker\Factory as FakerFactory;
 use Faker\Generator;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -40,13 +41,37 @@ class DemoGedungSeeder extends Seeder
             ]);
         }
 
-        // Hasil sama di setiap laptop: seed faker factory, fake(), dan mt_rand
-        $fakerFactory = app(Generator::class);
+        // Hasil sama di setiap laptop dan setiap kali dijalankan (faker & mt_rand di-seed 2026).
+        // - Factory memakai instance Faker baru: instance bawaan Laravel bersifat statis dan
+        //   dipakai bersama sepanjang proses (mis. seluruh test suite).
+        // - Garbage collector dimatikan selama seeding: GC berjalan di titik yang bergantung pada
+        //   riwayat memori proses, dan destructor yang dipanggilnya bisa ikut memakai PRNG global
+        //   sehingga urutan angka acak bergeser (terbukti di test suite penuh, Sprint 3).
+        $fakerAwal = app(Generator::class);
+        $fakerFactory = FakerFactory::create(config('app.faker_locale', 'id_ID'));
+        $gcAktif = gc_enabled();
+        gc_collect_cycles();
+        gc_disable();
         $fakerFactory->seed(2026);
-        $fakerFactory->unique(true); // reset daftar nama yang sudah terpakai
+        app()->instance(Generator::class, $fakerFactory);
         fake()->seed(2026);
         mt_srand(2026);
 
+        try {
+            $this->buatSemua();
+        } finally {
+            app()->instance(Generator::class, $fakerAwal);
+            if ($gcAktif) {
+                gc_enable();
+            }
+        }
+
+        $this->command?->info(self::JUMLAH . ' gedung demo dibuat (sumber_id demo:*).');
+        $this->command?->line('Jalankan "php artisan storage:link" supaya gambar demo tampil.');
+    }
+
+    private function buatSemua(): void
+    {
         Storage::disk('public')->deleteDirectory('gedung/demo');
 
         DB::transaction(function () {
@@ -83,9 +108,6 @@ class DemoGedungSeeder extends Seeder
                 $this->buatGambar($gedung);
             }
         });
-
-        $this->command?->info(self::JUMLAH . ' gedung demo dibuat (sumber_id demo:*).');
-        $this->command?->line('Jalankan "php artisan storage:link" supaya gambar demo tampil.');
     }
 
     /** BR-01: layanan per_jam hanya untuk gedung bersatuan jam / sesi. */
