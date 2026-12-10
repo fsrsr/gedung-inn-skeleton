@@ -15,13 +15,18 @@
         </nav>
 
         {{-- Judul dari server supaya langsung tampil; sisanya diisi detail.js --}}
-        <header class="mb-3">
-            <span class="badge badge-gi-kategori-detail mb-2 d-none" data-isi="kategori"></span>
-            <h1 class="h3 fw-bold mb-1">{{ $gedung->nama }}</h1>
-            <p class="text-body-secondary mb-0 d-flex align-items-start gap-1">
-                <svg class="ikon-gi mt-1" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a5 5 0 0 0-5 5c0 3.5 5 9 5 9s5-5.5 5-9a5 5 0 0 0-5-5Zm0 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"/></svg>
-                <span data-isi="lokasi"><span class="placeholder col-6"></span></span>
-            </p>
+        <header class="mb-3 d-flex flex-wrap align-items-end gap-2">
+            <div class="me-auto min-w-0">
+                <span class="badge badge-gi-kategori-detail mb-2 d-none" data-isi="kategori"></span>
+                <h1 class="h3 fw-bold mb-1">{{ $gedung->nama }}</h1>
+                <p class="text-body-secondary mb-0 d-flex align-items-start gap-1">
+                    <svg class="ikon-gi mt-1" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a5 5 0 0 0-5 5c0 3.5 5 9 5 9s5-5.5 5-9a5 5 0 0 0-5-5Zm0 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"/></svg>
+                    <span data-isi="lokasi"><span class="placeholder col-6"></span></span>
+                </p>
+            </div>
+            {{-- FR-07: tambah ke daftar bandingkan dari halaman detail (diatur compare.js) --}}
+            <button type="button" class="btn btn-bandingkan-muda js-bandingkan d-none" id="btn-bandingkan-detail"
+                    aria-pressed="false">+ Bandingkan</button>
         </header>
 
         <div id="status-gagal" class="card text-center p-4 p-md-5 d-none" role="alert">
@@ -157,8 +162,11 @@
             </div>
         </div>
     </div>
+
+    <x-widget-estimasi />
 @endsection
 
 @push('scripts')
     <script src="{{ asset('js/detail.js') }}" defer></script>
+    <script src="{{ asset('js/estimasi.js') }}" defer></script>
 @endpush

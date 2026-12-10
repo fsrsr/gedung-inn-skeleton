@@ -252,6 +252,15 @@
         isiLokasi(g);
         isiInfoData(g);
 
+        var foto = g.gambar || [];
+        var cover = foto.filter(function (f) { return f.is_cover; })[0] || foto[0];
+        $('#btn-bandingkan-detail')
+            .attr({ 'data-id': g.id, 'data-nama': g.nama, 'data-cover': cover ? cover.url : '' })
+            .removeClass('d-none');
+        if (window.GiBandingkan) {
+            window.GiBandingkan.segarkanTombol();
+        }
+
         window.GiDetail = { gedung: g };
         $(document).trigger('gi:detail-dimuat', [g]);
     }

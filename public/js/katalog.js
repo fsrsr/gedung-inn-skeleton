@@ -212,6 +212,7 @@
 
         isi('link-nama').text(g.nama).attr('href', g.url);
         isi('link-detail').attr({ href: g.url, 'aria-label': 'Lihat detail ' + g.nama });
+        isi('bandingkan').attr({ 'data-id': g.id, 'data-nama': g.nama, 'data-cover': g.cover_url || '' });
         isi('kecamatan').text((g.kecamatan ? g.kecamatan.nama + ', ' : '') + 'Bandung');
         isi('kapasitas').text(formatAngka.format(g.kapasitas_max));
         isi('keterangan-sewa').text(g.keterangan_sewa || '');
@@ -296,6 +297,9 @@
         var $frag = $(document.createDocumentFragment());
         res.data.forEach(function (g) { $frag.append(buatKartu(g)); });
         $daftar.empty().append($frag);
+        if (window.GiBandingkan) {
+            window.GiBandingkan.segarkanTombol();
+        }
 
         $ringkasan.empty()
             .append($('<strong></strong>').text(formatAngka.format(meta.total)))

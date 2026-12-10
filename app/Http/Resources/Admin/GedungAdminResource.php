@@ -65,6 +65,9 @@ class GedungAdminResource extends JsonResource
             ])->all()),
             'jenis_acara' => $this->whenLoaded('jenisAcara', fn () => $this->jenisAcara->pluck('id')->all()),
             'fasilitas' => $this->whenLoaded('fasilitas', fn () => $this->fasilitas->pluck('id')->all()),
+            'layanan_tambahan' => $this->whenLoaded('layananTambahan', fn () => $this->layananTambahan->sortBy('nama')
+                ->map(fn ($l) => ['id' => $l->id, 'nama' => $l->nama, 'harga' => $l->harga, 'satuan' => $l->satuan])
+                ->values()->all()),
         ];
     }
 }

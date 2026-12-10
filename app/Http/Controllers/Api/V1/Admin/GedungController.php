@@ -97,6 +97,7 @@ class GedungController extends ApiController
             'gambar:id,gedung_id,path,urutan,is_cover',
             'jenisAcara:id',
             'fasilitas:id',
+            'layananTambahan:id,gedung_id,nama,harga,satuan',
         ])->loadCount(['gambar', 'jenisAcara']);
 
         return (new GedungAdminResource($gedung))->resolve(request());

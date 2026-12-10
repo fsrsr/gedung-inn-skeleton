@@ -36,10 +36,14 @@
                     <span class="small text-body-secondary" data-isi="satuan"></span>
                 </p>
 
-                <div class="mt-auto">
-                    <a class="btn btn-outline-primary w-100" data-isi="link-detail" href="#">
+                <div class="mt-auto d-flex gap-2">
+                    <a class="btn btn-outline-primary flex-fill" data-isi="link-detail" href="#">
                         Lihat Detail <span aria-hidden="true">&rarr;</span>
                     </a>
+                    {{-- Diatur compare.js (FR-07): teks & aria-pressed berubah saat gedung ada di daftar bandingkan --}}
+                    <button type="button" class="btn btn-bandingkan-muda js-bandingkan" data-isi="bandingkan" aria-pressed="false">
+                        + Bandingkan
+                    </button>
                 </div>
             </div>
         </article>

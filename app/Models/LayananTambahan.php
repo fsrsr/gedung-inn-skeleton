@@ -22,6 +22,7 @@ class LayananTambahan extends Model
 
     public function gedung(): BelongsTo
     {
-        return $this->belongsTo(Gedung::class);
+        // withTrashed: layanan tetap bisa dikelola walau gedungnya sudah di-soft delete.
+        return $this->belongsTo(Gedung::class)->withTrashed();
     }
 }

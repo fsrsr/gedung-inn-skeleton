@@ -209,6 +209,19 @@ class Gedung extends Model
         return $this->harga_mulai !== null;
     }
 
+    /**
+     * FR-08: harga minimal sewa = harga x durasi minimal (paket: harga itu sendiri).
+     * Null untuk gedung "by request".
+     */
+    public function hargaMinimalSewa(): ?int
+    {
+        if (! $this->punyaHarga()) {
+            return null;
+        }
+
+        return $this->harga_mulai * ($this->satuan_harga === 'paket' ? 1 : max(1, (int) $this->durasi_minimal));
+    }
+
     /** BR-02/BR-04: minimal satu kanal yang bisa dijadikan tombol utama. Instagram tidak dihitung. */
     public function punyaKanalKontak(): bool
     {
