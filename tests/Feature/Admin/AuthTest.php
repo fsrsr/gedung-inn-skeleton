@@ -113,6 +113,18 @@ class AuthTest extends TestCase
             ->assertJsonPath('success', true);
     }
 
+    public function test_login_membuang_hash_password_user_sebelumnya_di_session(): void
+    {
+        // Sisa sesi admin lain (akun dihapus / password diganti tanpa logout). Jika tidak dibuang,
+        // AuthenticateSession Sanctum me-logout admin baru di request API pertama (401).
+        // Alur lengkapnya dicek manual dengan curl (docs/14-LAPORAN-SPRINT-3.md bagian 9).
+        $this->withSession(['password_hash_web' => 'hash-milik-admin-lain', 'password_hash_sanctum' => 'x'])
+            ->post('/login', ['email' => 'admin@gedunginn.test', 'password' => 'rahasia-uji-123'])
+            ->assertRedirect('/admin')
+            ->assertSessionMissing('password_hash_web')
+            ->assertSessionMissing('password_hash_sanctum');
+    }
+
     public function test_logout(): void
     {
         $this->actingAs($this->admin)
