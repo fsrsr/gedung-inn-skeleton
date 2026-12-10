@@ -876,3 +876,14 @@ body.ada-bar-bandingkan {
         min-width: 16rem;
     }
 }
+
+// Wadah grafik dashboard: tinggi tetap supaya Chart.js tidak membesar terus
+.grafik-gi {
+    position: relative;
+    height: 240px;
+
+    @include media-breakpoint-up(md) {
+        height: 280px;
+    }
+}
+
