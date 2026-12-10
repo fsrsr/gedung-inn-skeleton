@@ -75,6 +75,8 @@ Halaman: `/gedung/{slug}`, `/login`, `/admin/gedung`, `/admin/gedung/tambah`, `/
 | `Admin/GedungCrudTest` | TC-55 s.d. TC-59, publish BR-04, by request, paket, master tidak ada, `sumber_id` unik, slug, layanan per jam, soft delete, verifikasi, filter, N+1 |
 | `Admin/GambarTest` | Unggah, urutan, cover, tipe & ukuran, maks per gedung, hapus cover, foto terakhir jadi draft, file bersama tidak terhapus |
 
+Koleksi Postman (`docs/postman/gedung-inn.postman_collection.json`) ditambah folder "Admin (login dulu)" (17 request, sukses dan gagal) dan detail gedung publik. Script folder otomatis mengirim `X-XSRF-TOKEN` dan `Referer`. Alurnya (cookie CSRF, login, CRUD, foto, logout) sudah dicoba dari luar browser dengan curl: semua kode status sesuai.
+
 Pengecekan manual di browser (1366 dan 360 px): detail gedung (booking dan by request), galeri modal, peta, `target`/`rel` link (TC-36), login, tabel admin, alur tambah gedung salah lalu benar, unggah foto (termasuk file palsu), ganti cover, publish, gedung muncul di katalog.
 
 ## 5. Cara mencoba
