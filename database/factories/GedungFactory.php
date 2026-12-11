@@ -31,6 +31,46 @@ class GedungFactory extends Factory
         'Purnama', 'Bentang', 'Sejahtera', 'Lestari', 'Permata', 'Kirana', 'Arunika',
     ];
 
+    /**
+     * Titik pusat [latitude, longitude] untuk 30 kecamatan di Kota Bandung.
+     * Dipakai agar koordinat gedung demo sesuai dengan kecamatannya.
+     */
+    public const KOORDINAT_KECAMATAN = [
+        'Andir' => [-6.9125, 107.5815],
+        'Antapani' => [-6.9155, 107.6615],
+        'Arcamanik' => [-6.9175, 107.6765],
+        'Astanaanyar' => [-6.9295, 107.6015],
+        'Babakan Ciparay' => [-6.9405, 107.5755],
+        'Bandung Kidul' => [-6.9565, 107.6285],
+        'Bandung Kulon' => [-6.9235, 107.5655],
+        'Bandung Wetan' => [-6.9025, 107.6195],
+        'Batununggal' => [-6.9265, 107.6375],
+        'Bojongloa Kaler' => [-6.9295, 107.5885],
+        'Bojongloa Kidul' => [-6.9475, 107.5965],
+        'Buahbatu' => [-6.9515, 107.6565],
+        'Cibeunying Kaler' => [-6.8905, 107.6305],
+        'Cibeunying Kidul' => [-6.9015, 107.6435],
+        'Cibiru' => [-6.9255, 107.7175],
+        'Cicendo' => [-6.9075, 107.5915],
+        'Cidadap' => [-6.8675, 107.6055],
+        'Cinambo' => [-6.9315, 107.6945],
+        'Coblong' => [-6.8895, 107.6135],
+        'Gedebage' => [-6.9495, 107.6965],
+        'Kiaracondong' => [-6.9225, 107.6495],
+        'Lengkong' => [-6.9305, 107.6215],
+        'Mandalajati' => [-6.9035, 107.6695],
+        'Panyileukan' => [-6.9355, 107.7095],
+        'Rancasari' => [-6.9535, 107.6745],
+        'Regol' => [-6.9375, 107.6115],
+        'Sukajadi' => [-6.8905, 107.5935],
+        'Sukasari' => [-6.8685, 107.5895],
+        'Sumur Bandung' => [-6.9155, 107.6125],
+        'Ujungberung' => [-6.9125, 107.7025],
+    ];
+
+    /** Offset maksimal (~440 m) dari titik pusat kecamatan agar pin tetap di wilayah kecamatan. */
+    private const JITTER_KOORDINAT = 0.004;
+
     public function definition(): array
     {
         $nama = $this->faker->unique()->randomElement(self::semuaNama());
@@ -46,9 +86,22 @@ class GedungFactory extends Factory
                 ?? Kecamatan::create(['nama' => 'Coblong'])->id,
 
             'nama' => $nama,
-            'alamat' => 'Jl. ' . $this->faker->streetName() . ' No. ' . $this->faker->numberBetween(1, 200) . ', Bandung',
-            'latitude' => $this->faker->randomFloat(7, -6.97, -6.86),
-            'longitude' => $this->faker->randomFloat(7, 107.55, 107.72),
+            'alamat' => function (array $attributes) {
+                $kecamatan = $this->namaKecamatan($attributes['kecamatan_id'] ?? null);
+                $bagianKecamatan = $kecamatan ? ", Kec. {$kecamatan}" : '';
+
+                return 'Jl. ' . $this->faker->streetName() . ' No. ' . $this->faker->numberBetween(1, 200) . "{$bagianKecamatan}, Bandung";
+            },
+            'latitude' => function (array $attributes) {
+                [$lat] = $this->pusatKecamatan($attributes['kecamatan_id'] ?? null);
+
+                return $this->faker->randomFloat(7, $lat - self::JITTER_KOORDINAT, $lat + self::JITTER_KOORDINAT);
+            },
+            'longitude' => function (array $attributes) {
+                [, $lng] = $this->pusatKecamatan($attributes['kecamatan_id'] ?? null);
+
+                return $this->faker->randomFloat(7, $lng - self::JITTER_KOORDINAT, $lng + self::JITTER_KOORDINAT);
+            },
 
             'kapasitas_min' => (int) ($kapasitasMax / $this->faker->randomElement([2, 4, 5])),
             'kapasitas_max' => $kapasitasMax,
@@ -83,6 +136,30 @@ class GedungFactory extends Factory
         }
 
         return $hasil;
+    }
+
+    private function namaKecamatan(mixed $kecamatanId): ?string
+    {
+        if (! is_numeric($kecamatanId)) {
+            return null;
+        }
+
+        return Kecamatan::whereKey((int) $kecamatanId)->value('nama');
+    }
+
+    /**
+     * @return array{0: float, 1: float}
+     */
+    private function pusatKecamatan(mixed $kecamatanId): array
+    {
+        $nama = $this->namaKecamatan($kecamatanId);
+
+        if ($nama !== null && isset(self::KOORDINAT_KECAMATAN[$nama])) {
+            return self::KOORDINAT_KECAMATAN[$nama];
+        }
+
+        // Fallback pusat Kota Bandung jika kecamatan belum terdaftar di peta koordinat
+        return [-6.9175, 107.6191];
     }
 
     /** Harga, durasi sesi, dan durasi minimal yang konsisten dengan satuan. */
