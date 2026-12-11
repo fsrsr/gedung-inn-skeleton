@@ -30,6 +30,8 @@ ADMIN_PASSWORD=
 - MariaDB 10.4: kolom `json()` di migration tetap boleh dipakai (Laravel 10 mendukung).
 
 ## Versi framework: Laravel 10 (dikunci)
+> **Catatan setelah Sprint 5:** proyek sudah di-upgrade ke Laravel 12 dengan struktur lama dipertahankan. Bagian ini adalah brief awal; acuan terbaru ada di `CLAUDE.md`.
+
 - PHP 8.1 hanya didukung sampai **Laravel 10**. Install dengan `composer create-project laravel/laravel:^10.0`. Jangan pakai Laravel 11/12/13.
 - Tambahkan di `composer.json`: `"config": { "platform": { "php": "8.1.25" } }` supaya semua anggota tim mendapat versi paket yang sama walau PHP lokalnya berbeda.
 - Proyek ini hanya dijalankan lokal untuk tugas besar. Laravel 10 dan PHP 8.1 sudah tidak menerima update keamanan, jadi **jangan di-deploy publik** sebelum di-upgrade.
