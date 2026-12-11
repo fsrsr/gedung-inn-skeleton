@@ -21,6 +21,7 @@ Platform pencarian, perbandingan, dan estimasi biaya sewa gedung serbaguna Kota 
 | 14 | [Laporan Sprint 3](14-LAPORAN-SPRINT-3.md) | Hasil Sprint 3 (bandingkan & estimasi), DoD, keputusan teknis, tindak lanjut |
 | 15 | [Laporan Sprint 4](15-LAPORAN-SPRINT-4.md) | Hasil Sprint 4 (klik, statistik, import CSV), DoD, keputusan teknis, evaluasi, tindak lanjut |
 | 16 | [Laporan Sprint 5](16-LAPORAN-SPRINT-5.md) | Hasil Sprint 5 (dashboard, grafik, beranda, audit N+1, uji black box putaran 1), evaluasi, tindak lanjut |
+| 17 | [Upgrade Laravel 12](17-UPGRADE-LARAVEL-12.md) | Upgrade Laravel 10 ke 12: versi paket, perubahan kode, hasil uji, langkah setelah pull |
 
 ## Keputusan desain utama
 1. **Tidak ada booking dan tidak ada form inquiry.** Calon penyewa diarahkan ke kanal resmi pengelola dengan prioritas: situs booking resmi > situs web > WhatsApp > telepon.

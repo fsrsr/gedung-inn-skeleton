@@ -13,6 +13,7 @@ use Database\Seeders\KecamatanSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -62,7 +63,7 @@ class AuditQueryTest extends TestCase
         ];
     }
 
-    /** @dataProvider daftarUrl */
+    #[DataProvider('daftarUrl')]
     public function test_jumlah_query_tidak_bertambah_mengikuti_jumlah_gedung(string $url, bool $admin): void
     {
         if ($admin) {
