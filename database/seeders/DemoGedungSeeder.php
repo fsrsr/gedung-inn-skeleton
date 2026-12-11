@@ -115,11 +115,14 @@ class DemoGedungSeeder extends Seeder
     {
         $bolehPerJam = in_array($gedung->satuan_harga, ['jam', 'sesi'], true);
 
-        $pilihan = collect(LayananTambahanFactory::CONTOH)
+        $kandidat = collect(LayananTambahanFactory::CONTOH)
             ->filter(fn ($v) => $bolehPerJam || $v[0] !== 'per_jam')
             ->keys()
-            ->shuffle()
-            ->take(fake()->numberBetween(1, 4));
+            ->all();
+        // shuffle() bawaan PHP memakai mt_rand yang sudah di-seed. Collection::shuffle() di
+        // Laravel 11+ memakai Random\Randomizer (tidak bisa di-seed), sehingga data demo berubah-ubah.
+        shuffle($kandidat);
+        $pilihan = array_slice($kandidat, 0, fake()->numberBetween(1, 4));
 
         foreach ($pilihan as $nama) {
             [$satuan, $min, $max] = LayananTambahanFactory::CONTOH[$nama];
