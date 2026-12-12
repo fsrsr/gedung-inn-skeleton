@@ -28,12 +28,12 @@ Prinsip: **Blade untuk kerangka halaman, AJAX untuk data yang berubah karena int
 ## 2. Autentikasi admin
 Route `api` Laravel stateless secara default, jadi session login dari halaman web tidak otomatis berlaku di `/api/v1/admin/*`.
 
-**Proyek ini memakai Laravel 10 (PHP 8.1.25).** Langkahnya:
-1. Sanctum dan `routes/api.php` sudah terpasang bawaan di Laravel 10, jadi nggak perlu `install:api`.
+**Proyek ini memakai Laravel 12 dengan struktur aplikasi gaya Laravel 10** (dibuat di Laravel 10, di-upgrade setelah Sprint 5). Langkahnya:
+1. Sanctum dan `routes/api.php` sudah ada sejak awal proyek, jadi tidak perlu `install:api`.
 2. Di `app/Http/Kernel.php`, grup middleware `api`, aktifkan baris `\Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class`.
 3. `.env`: `SANCTUM_STATEFUL_DOMAINS=localhost:8000,127.0.0.1:8000`.
 
-(Kalau nanti upgrade ke Laravel 11 ke atas: ganti langkah 1 dan 2 dengan `php artisan install:api` dan `$middleware->statefulApi()` di `bootstrap/app.php`.)
+(Proyek Laravel 11+ yang dibuat dari nol biasanya memakai `php artisan install:api` dan `$middleware->statefulApi()` di `bootstrap/app.php`. Proyek ini tetap memakai `Kernel.php`, yang didukung resmi Laravel 12.)
 4. Login lewat form Blade (session biasa). AJAX ke `/api/v1/admin/*` membawa cookie session + CSRF token.
 5. Route admin dibungkus `Route::middleware('auth:sanctum')->prefix('v1/admin')`.
 

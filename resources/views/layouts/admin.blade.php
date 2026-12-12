@@ -12,8 +12,9 @@
 </head>
 <body class="admin-gi">
     @php
-        // Dashboard menyusul di Sprint 5 (S5-1).
         $menu = [
+            ['Dashboard', url('/admin'), request()->is('admin'),
+             'M1 1h6v6H1V1Zm2 2v2h2V3H3Zm6-2h6v6H9V1Zm2 2v2h2V3h-2ZM1 9h6v6H1V9Zm2 2v2h2v-2H3Zm6-2h6v6H9V9Zm2 2v2h2v-2h-2Z'],
             ['Kelola gedung', url('/admin/gedung'), request()->is('admin/gedung*'),
              'M2 15V3l6-2 6 2v12h-4v-4H6v4H2Zm3-9h2V4H5v2Zm4 0h2V4H9v2ZM5 9h2V7H5v2Zm4 0h2V7H9v2Z'],
             ['Impor CSV', url('/admin/import'), request()->is('admin/import*'),

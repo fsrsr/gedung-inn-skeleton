@@ -4,6 +4,7 @@ namespace Tests\Feature\Database;
 
 use App\Models\Gedung;
 use App\Models\LayananTambahan;
+use Database\Factories\GedungFactory;
 use Database\Seeders\DemoGedungSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -83,6 +84,24 @@ class DemoGedungSeederTest extends TestCase
                     $this->assertMatchesRegularExpression('#^https://[a-z0-9-]+\.example\.com(/|$)#', $g->{$kolom});
                 }
             }
+        }
+    }
+
+    public function test_koordinat_gedung_demo_sesuai_dengan_kecamatannya(): void
+    {
+        $this->seed(DemoGedungSeeder::class);
+
+        $gedung = Gedung::with('kecamatan')->get();
+
+        foreach ($gedung as $g) {
+            $namaKecamatan = $g->kecamatan->nama;
+            $this->assertArrayHasKey($namaKecamatan, GedungFactory::KOORDINAT_KECAMATAN);
+
+            [$pusatLat, $pusatLng] = GedungFactory::KOORDINAT_KECAMATAN[$namaKecamatan];
+
+            $this->assertEqualsWithDelta($pusatLat, (float) $g->latitude, 0.0041, "{$g->nama} ({$namaKecamatan}) latitude melenceng");
+            $this->assertEqualsWithDelta($pusatLng, (float) $g->longitude, 0.0041, "{$g->nama} ({$namaKecamatan}) longitude melenceng");
+            $this->assertStringContainsString("Kec. {$namaKecamatan}", $g->alamat);
         }
     }
 }

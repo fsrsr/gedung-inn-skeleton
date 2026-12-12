@@ -31,21 +31,24 @@ ADMIN_PASSWORD=
 - Test memakai database terpisah `gedung_inn_test` (diatur di `phpunit.xml`), dibuat juga di phpMyAdmin.
 - Kolom `json()` di migration boleh dipakai (MariaDB 10.11 mendukung).
 
-## Versi framework: Laravel 10 (dikunci sampai proyek jadi)
-- Tim memutuskan **tetap Laravel 10** supaya jadwal terkejar. Upgrade ke Laravel 12 (butuh PHP 8.2+) baru dipertimbangkan setelah aplikasi selesai. Jangan upgrade framework tanpa diminta.
+## Versi framework: Laravel 12 (struktur aplikasi gaya Laravel 10)
+- Di-upgrade dari Laravel 10 ke **Laravel 12** setelah Sprint 5 (branch `feat/upgrade-laravel-12`, tag cadangan `v0.5-laravel10`). Butuh PHP 8.2+. Sanctum 4, PHPUnit 11.
+- Struktur aplikasi lama **sengaja dipertahankan** (didukung resmi Laravel 12): `app/Http/Kernel.php`, `RouteServiceProvider`, `app/Exceptions/Handler.php`, file `config/` lengkap. Jangan pindahkan ke gaya `bootstrap/app.php` tanpa diminta.
 - `composer.json` mengunci `"config": { "platform": { "php": "8.2.12" } }` (PHP terendah di tim) supaya semua anggota mendapat versi paket yang sama.
-- Laravel 10 sudah tidak menerima update keamanan. Beberapa advisory diabaikan per ID di `config.policy.advisories.ignore-id`, dan advisory yang muncul setelahnya membuat `composer update` diblokir. `composer install` dari `composer.lock` tetap jalan. Jadi **jangan `composer update`/`composer require`** tanpa diskusi, dan **jangan di-deploy publik** sebelum di-upgrade.
+- Setelah pull: `composer install` dari `composer.lock`. **`composer update`/`composer require` tetap didiskusikan dulu** dengan tim karena mengubah versi paket semua anggota. Tidak ada lagi advisory keamanan yang diabaikan.
+- Deploy publik tidak lagi terhalang versi framework, tapi tetap keputusan tim dan wajib `APP_ENV=production`, `APP_DEBUG=false`, password admin kuat.
+- Data demo yang harus sama setiap kali dibuat: jangan pakai `Collection::shuffle()`/`Arr::shuffle()`/`Arr::random()` (Laravel 11+ memakai `Random\Randomizer` yang tidak bisa di-seed). Pakai `fake()` atau `shuffle()` bawaan PHP.
 - Perintah shell untuk Windows PowerShell (misalnya `copy`, bukan `cp`).
 
-### Perbedaan Laravel 10 dari docs/ (docs ditulis dengan asumsi Laravel 11+)
-| Di docs | Di Laravel 10 |
+### Letak konfigurasi (docs/ ditulis dengan asumsi struktur Laravel 11+)
+| Di docs | Di proyek ini |
 |---|---|
-| `php artisan install:api` | Tidak ada. `routes/api.php` dan Sanctum sudah terpasang bawaan |
+| `php artisan install:api` | Tidak perlu. `routes/api.php` dan Sanctum sudah ada sejak awal proyek |
 | `$middleware->statefulApi()` di `bootstrap/app.php` | Aktifkan `\Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class` di grup `api` pada `app/Http/Kernel.php` |
 | Daftar middleware di `bootstrap/app.php` | Daftar di `app/Http/Kernel.php` |
 | Rate limiter | Didefinisikan di `App\Providers\RouteServiceProvider::configureRateLimiting()` (atau `boot()`) |
 | Penanganan exception JSON | `app/Exceptions/Handler.php` |
-| Pest | Boleh PHPUnit bawaan; kalau Pest, pakai versi yang mendukung PHP 8.1 |
+| Pest | PHPUnit 11 bawaan. Data provider pakai attribute `#[DataProvider('nama')]`, bukan anotasi docblock |
 
 ## Aturan Git (penting)
 - **Jangan pernah `git push`**, jangan ubah remote, jangan buat repo/PR via `gh`. Push dilakukan manual oleh tim.

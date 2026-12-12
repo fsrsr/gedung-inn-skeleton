@@ -31,3 +31,6 @@ __pycache__/
 # OS
 .DS_Store
 Thumbs.db
+
+# Penunjuk lokal Claude Code ke docs/CLAUDE.md (tidak di-commit)
+/CLAUDE.md

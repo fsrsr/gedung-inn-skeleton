@@ -26,7 +26,7 @@ class MasterTest extends TestCase
             ->assertJsonCount(count(FasilitasSeeder::DATA), 'data.fasilitas')
             ->assertJsonStructure([
                 'data' => [
-                    'kategori' => [['id', 'nama', 'slug']],
+                    'kategori' => [['id', 'nama', 'slug', 'jumlah_gedung']],
                     'kecamatan' => [['id', 'nama']],
                     'jenis_acara' => [['id', 'nama', 'slug']],
                     'fasilitas' => [['id', 'nama', 'ikon']],
@@ -40,5 +40,19 @@ class MasterTest extends TestCase
         $this->getJson('/api/v1/tidak-ada')
             ->assertNotFound()
             ->assertExactJson(['success' => false, 'message' => 'Data tidak ditemukan.']);
+    }
+
+    public function test_jumlah_gedung_kategori_hanya_menghitung_publish(): void
+    {
+        $this->seed([KecamatanSeeder::class, KategoriSeeder::class]);
+        $k = \App\Models\Kategori::first();
+        \App\Models\Gedung::factory()->publish()->count(2)->create(['kategori_id' => $k->id]);
+        \App\Models\Gedung::factory()->create(['kategori_id' => $k->id, 'status' => 'draft']);
+        \App\Models\Gedung::factory()->publish()->create(['kategori_id' => $k->id])->delete();
+
+        $data = collect($this->getJson('/api/v1/master')->assertOk()->json('data.kategori'));
+
+        $this->assertSame(2, $data->firstWhere('id', $k->id)['jumlah_gedung']);
+        $this->assertSame(2, $data->sum('jumlah_gedung'));
     }
 }

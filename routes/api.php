@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Api\V1\Admin\GambarController as AdminGambarController;
 use App\Http\Controllers\Api\V1\Admin\GedungController as AdminGedungController;
 use App\Http\Controllers\Api\V1\Admin\ImportController as AdminImportController;
@@ -45,6 +46,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         ->name('klik');
 
     Route::middleware('auth:sanctum')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+
         Route::get('/gedung', [AdminGedungController::class, 'index'])->name('gedung.index');
         Route::post('/gedung', [AdminGedungController::class, 'store'])->name('gedung.store');
         Route::get('/gedung/{gedung}', [AdminGedungController::class, 'show'])->name('gedung.show');

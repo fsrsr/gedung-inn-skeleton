@@ -30,8 +30,7 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
-    // Dashboard dibuat di Sprint 5 (S5-1). Sementara langsung ke kelola gedung.
-    Route::redirect('/', '/admin/gedung')->name('beranda');
+    Route::view('/', 'admin.dashboard')->name('beranda');
 
     Route::get('/gedung', [AdminGedungPageController::class, 'index'])->name('gedung.index');
     Route::get('/gedung/tambah', [AdminGedungPageController::class, 'create'])->name('gedung.create');

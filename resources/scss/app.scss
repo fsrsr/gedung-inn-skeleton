@@ -876,3 +876,135 @@ body.ada-bar-bandingkan {
         min-width: 16rem;
     }
 }
+
+// Wadah grafik dashboard: tinggi tetap supaya Chart.js tidak membesar terus
+.grafik-gi {
+    position: relative;
+    height: 240px;
+
+    @include media-breakpoint-up(md) {
+        height: 280px;
+    }
+}
+
+// Beranda (S5-3, prototype HomeScreen-1)
+.hero-gi {
+    background-color: var(--gi-hero);
+}
+
+.eyebrow-gi {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--gi-hijau);
+}
+
+.titik-gi {
+    width: .375rem;
+    height: .375rem;
+    border-radius: 50%;
+    background-color: var(--gi-hijau);
+}
+
+.judul-hero-gi {
+    font-size: calc(2rem + 1.6vw);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -.02em;
+
+    @include media-breakpoint-up(xl) {
+        font-size: 3.25rem;
+    }
+}
+
+.lead-gi {
+    max-width: 34rem;
+}
+
+.cari-hero-gi {
+    position: relative;
+    display: flex;
+    gap: .5rem;
+    padding: .375rem;
+    background-color: $white;
+    border: 1px solid $border-color;
+    border-radius: $border-radius-lg;
+    box-shadow: $card-box-shadow;
+    max-width: 40rem;
+
+    .form-control {
+        border: 0;
+        box-shadow: none;
+        padding-left: 2.25rem;
+        min-width: 0;
+    }
+
+    .ikon-cari-gi {
+        position: absolute;
+        left: 1.1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--gi-teks-redup);
+        pointer-events: none;
+    }
+
+    &:focus-within {
+        border-color: var(--gi-hijau);
+    }
+
+    // HP: tombol di bawah isian supaya placeholder tidak terpotong
+    @include media-breakpoint-down(sm) {
+        flex-direction: column;
+
+        .ikon-cari-gi {
+            top: 1.45rem;
+        }
+    }
+}
+
+.visual-hero-gi {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: 2rem 2rem 2rem .75rem;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--gi-hijau), #{shade-color($gi-hijau, 30%)});
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba($black, .6), rgba($black, 0) 55%);
+    }
+}
+
+.visual-hero-teks {
+    position: absolute;
+    left: 1.5rem;
+    right: 1.5rem;
+    bottom: 1.25rem;
+    z-index: 1;
+    color: $white;
+}
+
+.strip-gi {
+    background-color: $white;
+}
+
+.chip-kategori-gi {
+    background-color: $white;
+
+    &:hover {
+        border-color: var(--gi-hijau) !important;
+        color: var(--gi-hijau);
+    }
+}
