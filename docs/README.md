@@ -15,7 +15,7 @@ Platform pencarian, perbandingan, dan estimasi biaya sewa gedung serbaguna Kota 
 | 08 | [Revisi Proposal](08-REVISI-PROPOSAL.md) | Teks pengganti per bagian proposal, siap tempel |
 | 09 | [Pengumpulan Data](09-PENGUMPULAN-DATA.md) | Pipeline OSM -> kurasi -> import, skrip Python, checklist verifikasi |
 | 10 | [Gap Prototype](10-GAP-PROTOTYPE.md) | Hasil cek prototype Figma Make v5 vs spesifikasi, daftar gap P0/P1/P2 |
-| 11 | [Agent Brief](11-AGENT-BRIEF.md) | Instruksi untuk Claude Code (salin jadi `CLAUDE.md`) |
+| 11 | [Agent Brief](11-AGENT-BRIEF.md) | Brief awal untuk Claude Code (versi terbaru: [CLAUDE.md](CLAUDE.md)) |
 | 12 | [Laporan Sprint 1](12-LAPORAN-SPRINT-1.md) | Hasil Sprint 1 (katalog & data), DoD, perubahan spesifikasi, tindak lanjut |
 | 13 | [Laporan Sprint 2](13-LAPORAN-SPRINT-2.md) | Hasil Sprint 2 (detail & admin dasar), DoD, keputusan teknis, tindak lanjut |
 | 14 | [Laporan Sprint 3](14-LAPORAN-SPRINT-3.md) | Hasil Sprint 3 (bandingkan & estimasi), DoD, keputusan teknis, tindak lanjut |

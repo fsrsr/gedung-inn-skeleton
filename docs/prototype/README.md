@@ -20,7 +20,7 @@ Perbedaan wajib dari prototype ada di `docs/10-GAP-PROTOTYPE.md`.
 | `AdminPage-4.png` | Impor CSV | S4-5 |
 | `AdminPage-5.png` | Master data (tab kategori, fasilitas, jenis acara) | S3-7 |
 
-**Belum ada screenshot** untuk: halaman detail gedung (galeri, kontak, peta), widget estimasi, form tambah/edit gedung, dan tampilan HP. Kalau sempat, tambahkan sebelum Sprint 2. Kalau tidak, ikuti deskripsi komponen di `CLAUDE.md` (galeri 1 besar + 3 kecil, kartu estimasi sticky di kanan).
+**Belum ada screenshot** untuk: halaman detail gedung (galeri, kontak, peta), widget estimasi, form tambah/edit gedung, dan tampilan HP. Kalau sempat, tambahkan sebelum Sprint 2. Kalau tidak, ikuti deskripsi komponen di `docs/CLAUDE.md` (galeri 1 besar + 3 kecil, kartu estimasi sticky di kanan).
 
 `code/` masih kosong: kode export Figma Make tidak wajib, screenshot sudah cukup sebagai acuan.
 
